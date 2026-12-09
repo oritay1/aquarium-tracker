@@ -187,7 +187,7 @@ export async function deletePhotosForProfile(profileId) {
 }
 
 // --- Per-user settings (synced across devices, kept out of profile documents) --------------------
-// Schema: userSettings/{uid} = { dashboard: [widgetId, ...], updatedAt }
+// Schema: userSettings/{uid} = { dashboard: [widgetId, ...], tutorialCompletedAt?: ISO string, updatedAt }
 
 export function subscribeToUserSettings(uid, callback, onError) {
   return onSnapshot(

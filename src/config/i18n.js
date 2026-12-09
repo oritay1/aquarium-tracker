@@ -157,6 +157,13 @@ export const TRANSLATIONS = {
     infoTargetRange: 'טווח היעד באפליקציה:',
     // Account
     account: 'חשבון',
+    // Tutorial
+    openTutorial: 'מדריך ועזרה',
+    tutorialStep: '{n} מתוך {total}',
+    tutorialSkip: 'דלג',
+    tutorialBack: 'הקודם',
+    tutorialNext: 'הבא',
+    tutorialFinish: 'בוא נתחיל',
     // Maintenance schedule
     schedule: 'לוח משימות',
     addTask: 'הוספת משימת תחזוקה',
@@ -372,6 +379,13 @@ export const TRANSLATIONS = {
     infoTargetRange: 'App target range:',
     // Account
     account: 'Account',
+    // Tutorial
+    openTutorial: 'Guide & help',
+    tutorialStep: '{n} of {total}',
+    tutorialSkip: 'Skip',
+    tutorialBack: 'Back',
+    tutorialNext: 'Next',
+    tutorialFinish: "Let's start",
     // Maintenance schedule
     schedule: 'Schedule',
     addTask: 'Add Maintenance Task',

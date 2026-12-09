@@ -1,0 +1,202 @@
+// Onboarding tutorial content (shown once per user, reopenable from the "?" button in the header).
+// `icon` is resolved to a lucide-react icon in components/Tutorial.jsx. Keep he/en step ids in sync,
+// and update these texts whenever a feature they describe changes.
+
+export const TUTORIAL_STEPS = {
+  he: [
+    {
+      id: 'welcome',
+      icon: 'Waves',
+      title: 'ברוך הבא למעקב תחזוקת האקווריום',
+      body: 'כאן מתעדים את כל מה שקורה באקווריום: בדיקות מים, החלפות מים, תאורה, צמחייה ודגים ומשימות תחזוקה. כל הנתונים נשמרים בענן ומסתנכרנים בזמן אמת בין המחשב לטלפון.',
+      bullets: ['הסיור קצר: כמה שלבים, אחד לכל יכולת.', 'אפשר לדלג בכל רגע ולחזור לכאן מאוחר יותר.'],
+    },
+    {
+      id: 'profiles',
+      icon: 'Layers',
+      title: 'פרופילים: אקווריום לכל פרופיל',
+      body: 'כל אקווריום הוא פרופיל נפרד עם מידות, מצע, ציוד וסוג (מים מתוקים או מלוחים). בוחרים פרופיל מהרשימה בראש המסך.',
+      bullets: [
+        '"פרופיל חדש" יוצר אקווריום נוסף, והעיפרון עורך את הנוכחי.',
+        'הנפח מחושב אוטומטית מהמידות ומעובי הזכוכית.',
+        'כפתור ההורדה מייצא את כל הנתונים לאקסל או לגיבוי JSON.',
+        'מחיקת פרופיל דורשת את סיסמת המחיקה שהגדרת.',
+      ],
+    },
+    {
+      id: 'dashboard',
+      icon: 'LayoutDashboard',
+      title: 'לוח בקרה שמותאם לך',
+      body: 'המסך הראשי מרכז את מה שחשוב: נפח, גיל המיכל, החלפת המים האחרונה, PAR, ערכי המים האחרונים, משימות קרובות וגרפים.',
+      bullets: [
+        '"עריכת לוח" מאפשרת להוסיף, להסיר ולסדר רכיבים, כולל גרף לכל פרמטר.',
+        'הסידור נשמר לחשבון שלך ומופיע זהה בכל מכשיר.',
+      ],
+    },
+    {
+      id: 'tests',
+      icon: 'Activity',
+      title: 'בדיקות מים וגרפים',
+      body: 'בלשונית "בדיקות מים" מזינים תוצאות. אפשר למלא רק חלק מהפרמטרים. ערך בטווח מסומן בירוק, ערך מחוץ לטווח בכתום, וערך מסוכן באדום.',
+      bullets: [
+        'כשמוזנים pH ו-KH, האפליקציה מעריכה את ריכוז ה-CO₂.',
+        'בלשונית "גרפים" רואים מגמה לכל פרמטר, עם הטווח התקין מוצלל.',
+        'אפשר לערוך או למחוק כל בדיקה מההיסטוריה.',
+      ],
+    },
+    {
+      id: 'maintenance',
+      icon: 'Droplets',
+      title: 'החלפות מים ויומן תחזוקה',
+      body: 'רושמים כל החלפת מים באחוזים, והאפליקציה מחשבת את הליטרים לפי נפח המיכל. ביומן התחזוקה מתעדים כל דבר אחר: גיזום, ניקוי פילטר, דישון וטיפול באצות.',
+      bullets: ['כל רשומה ניתנת לעריכה ולמחיקה.'],
+    },
+    {
+      id: 'lighting',
+      icon: 'Lightbulb',
+      title: 'תאורה ו-PAR',
+      body: 'מוסיפים את גופי התאורה (לומן, ספקטרום, דימר, שעות), והאפליקציה מעריכה כמה אור מגיע לקרקעית: PAR, ‏DLI ולומן לליטר.',
+      bullets: [
+        'כפתור ההפעלה ליד כל גוף תאורה מכליל אותו בחישוב או מוציא אותו ממנו.',
+        'זו הערכה תיאורטית, ולא תחליף למד PAR.',
+      ],
+    },
+    {
+      id: 'inhabitants',
+      icon: 'Fish',
+      title: 'צמחייה ובעלי חיים, עם תמונות',
+      body: 'מתעדים כל צמח (ומיקומו במיכל) וכל דג, שרימפס, חילזון או אלמוג (עם כמות). אפשר לצרף תמונה לכל אחד, מהמצלמה או מהגלריה.',
+      bullets: ['לחיצה על תמונה קטנה מגדילה אותה.'],
+    },
+    {
+      id: 'schedule',
+      icon: 'CalendarClock',
+      title: 'לוח משימות ותזכורות',
+      body: 'מגדירים משימות תחזוקה חד-פעמיות או חוזרות, למשל החלפת מים כל שבוע או ניקוי פילטר כל שבועיים.',
+      bullets: [
+        'משימות להיום או באיחור מסומנות במונה אדום על הלשונית.',
+        '"בוצע" רושם את המשימה ביומן וקובע את המועד הבא.',
+        'כפתור היומן מוסיף את המשימה ליומן Google, ומשם מגיעות התראות לטלפון.',
+      ],
+    },
+    {
+      id: 'info',
+      icon: 'Info',
+      title: 'לא בטוח מה ערך מסוים אומר?',
+      body: 'ליד ערכים מחושבים ופרמטרים של מים מופיע כפתור ⓘ. לחיצה עליו מסבירה מה הערך, איך הוא מחושב ומה הטווח התקין שלו.',
+      bullets: [],
+    },
+    {
+      id: 'settings',
+      icon: 'Settings2',
+      title: 'שפה, מצב כהה ופרטיות',
+      body: 'בראש המסך אפשר לעבור בין עברית לאנגלית ובין מצב בהיר לכהה. הנתונים פרטיים ונגישים רק לחשבון המורשה.',
+      bullets: ['לחיצה על תמונת הפרופיל שלך פותחת את תפריט החשבון וההתנתקות.'],
+    },
+    {
+      id: 'help',
+      icon: 'HelpCircle',
+      title: 'תמיד אפשר לחזור לכאן',
+      body: 'המדריך הזה זמין בכל עת דרך כפתור סימן השאלה (?) בראש המסך, ליד כפתור השפה, וגם בתפריט שנפתח מתמונת הפרופיל.',
+      bullets: ['זהו, אפשר להתחיל. בהצלחה עם האקווריום!'],
+    },
+  ],
+  en: [
+    {
+      id: 'welcome',
+      icon: 'Waves',
+      title: 'Welcome to Aquarium Maintenance Tracker',
+      body: 'Track everything about your aquarium: water tests, water changes, lighting, plants and livestock, and maintenance tasks. All data is stored in the cloud and syncs in real time between desktop and phone.',
+      bullets: ['A short tour: a few steps, one per feature.', 'You can skip at any time and come back later.'],
+    },
+    {
+      id: 'profiles',
+      icon: 'Layers',
+      title: 'Profiles: one per aquarium',
+      body: 'Each aquarium is a separate profile with its dimensions, substrate, equipment and type (freshwater or saltwater). Pick a profile from the list at the top.',
+      bullets: [
+        '"New Profile" adds another tank; the pencil edits the current one.',
+        'Volume is calculated automatically from the dimensions and glass thickness.',
+        'The download button exports everything to Excel or a JSON backup.',
+        'Deleting a profile requires the deletion password you set.',
+      ],
+    },
+    {
+      id: 'dashboard',
+      icon: 'LayoutDashboard',
+      title: 'A dashboard that fits you',
+      body: 'The main screen gathers what matters: volume, tank age, last water change, PAR, latest water values, upcoming tasks and charts.',
+      bullets: [
+        '"Edit dashboard" lets you add, remove and reorder items, including a chart per parameter.',
+        'The layout is saved to your account and looks the same on every device.',
+      ],
+    },
+    {
+      id: 'tests',
+      icon: 'Activity',
+      title: 'Water tests & charts',
+      body: 'Enter results in the "Water Tests" tab; filling in only some parameters is fine. In-range values show green, out-of-range values amber, and dangerous values red.',
+      bullets: [
+        'With pH and KH entered, the app estimates CO₂.',
+        'The "Charts" tab shows a trend per parameter with the target range shaded.',
+        'Every test in the history can be edited or deleted.',
+      ],
+    },
+    {
+      id: 'maintenance',
+      icon: 'Droplets',
+      title: 'Water changes & maintenance log',
+      body: 'Log each water change as a percentage; the app converts it to liters using your tank volume. Use the maintenance log for everything else: trimming, filter cleaning, dosing and algae treatment.',
+      bullets: ['Every entry can be edited or deleted.'],
+    },
+    {
+      id: 'lighting',
+      icon: 'Lightbulb',
+      title: 'Lighting & PAR',
+      body: 'Add your light fixtures (lumens, spectrum, dimming, schedule) and the app estimates how much light reaches the substrate: PAR, DLI and lumens per liter.',
+      bullets: [
+        'The power button next to a fixture includes or excludes it from the calculation.',
+        'It is a theoretical estimate, not a replacement for a PAR meter.',
+      ],
+    },
+    {
+      id: 'inhabitants',
+      icon: 'Fish',
+      title: 'Plants & livestock, with photos',
+      body: 'Record every plant (and where it is placed) and every fish, shrimp, snail or coral (with quantity). Attach a photo to each one from your camera or gallery.',
+      bullets: ['Tap a thumbnail to enlarge it.'],
+    },
+    {
+      id: 'schedule',
+      icon: 'CalendarClock',
+      title: 'Maintenance schedule & reminders',
+      body: 'Set up one-time or recurring maintenance tasks, such as a weekly water change or cleaning the filter every two weeks.',
+      bullets: [
+        'Tasks due today or overdue show a red counter on the tab.',
+        '"Done" logs the task and schedules the next one.',
+        'The calendar button adds the task to Google Calendar for phone notifications.',
+      ],
+    },
+    {
+      id: 'info',
+      icon: 'Info',
+      title: 'Not sure what a value means?',
+      body: 'Calculated values and water parameters have an ⓘ button next to them. Tap it to learn what the value is, how it is calculated, and its target range.',
+      bullets: [],
+    },
+    {
+      id: 'settings',
+      icon: 'Settings2',
+      title: 'Language, dark mode & privacy',
+      body: 'Switch between Hebrew and English and between light and dark mode at the top of the screen. Your data is private and accessible only to the authorized account.',
+      bullets: ['Tap your profile picture to open the account menu and sign out.'],
+    },
+    {
+      id: 'help',
+      icon: 'HelpCircle',
+      title: 'You can always come back',
+      body: 'This guide is available any time from the question-mark (?) button at the top of the screen, next to the language button, and from the menu under your profile picture.',
+      bullets: ["That's it. Happy fishkeeping!"],
+    },
+  ],
+};

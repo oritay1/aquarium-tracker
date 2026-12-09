@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LogOut } from 'lucide-react';
+import { LogOut, HelpCircle } from 'lucide-react';
 import { signOutUser } from '../services/firebase';
 
 // Google profile picture (falls back to the first letter) with a small account menu.
@@ -22,7 +22,7 @@ export function Avatar({ user, size = 'w-8 h-8' }) {
   );
 }
 
-export default function UserMenu({ user, t }) {
+export default function UserMenu({ user, t, onOpenTutorial }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -59,6 +59,13 @@ export default function UserMenu({ user, t }) {
               <div className="text-xs text-slate-500 truncate" dir="ltr">{user.email}</div>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => { setOpen(false); onOpenTutorial(); }}
+            className="w-full flex items-center gap-2 text-start px-3 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-700"
+          >
+            <HelpCircle className="w-4 h-4" /> {t.openTutorial}
+          </button>
           <button
             type="button"
             onClick={() => { setOpen(false); signOutUser(); }}

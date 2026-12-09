@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Moon, Sun, Globe, Plus, Edit2, Trash2, Download, X,
+  Moon, Sun, Globe, Plus, Edit2, Trash2, Download, X, HelpCircle,
   Activity, Droplets, LineChart as ChartIcon, Lightbulb, Fish, ClipboardList, LayoutDashboard, CalendarClock
 } from 'lucide-react';
 import { TRANSLATIONS } from './config/i18n';
@@ -13,6 +13,7 @@ import { countDueTasks } from './utils/schedule';
 import { exportProfileToExcel, exportProfileToJSON } from './utils/exportExcel';
 import SignInScreen from './components/SignInScreen';
 import UserMenu from './components/UserMenu';
+import Tutorial from './components/Tutorial';
 import Dashboard from './components/Dashboard';
 import ScheduleTab from './components/ScheduleTab';
 import ProfileModal from './components/ProfileModal';
@@ -41,6 +42,8 @@ export default function App() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [userSettings, setUserSettings] = useState({}); // userSettings/{uid} document
+  const [settingsLoaded, setSettingsLoaded] = useState(false); // true only after a successful read
+  const [tutorialOpen, setTutorialOpen] = useState(false); // opened manually via the "?" button
 
   const t = TRANSLATIONS[lang];
 
@@ -61,6 +64,8 @@ export default function App() {
       // Signed out: drop any previously loaded private data from memory.
       setProfiles([]);
       setUserSettings({});
+      setSettingsLoaded(false);
+      setTutorialOpen(false);
       setLoadError('');
       setLoading(true);
     }
@@ -91,7 +96,14 @@ export default function App() {
   // Per-user settings (dashboard layout). On error the defaults are used.
   useEffect(() => {
     if (!uid) return undefined;
-    return subscribeToUserSettings(uid, setUserSettings, () => setUserSettings({}));
+    return subscribeToUserSettings(
+      uid,
+      (data) => {
+        setUserSettings(data);
+        setSettingsLoaded(true);
+      },
+      () => setUserSettings({}) // settingsLoaded stays false, so the tutorial is not auto-shown on errors
+    );
   }, [uid]);
 
   useEffect(() => {
@@ -142,6 +154,20 @@ export default function App() {
     } catch (err) {
       console.error('Failed to save dashboard layout:', err);
       setToast(t.saveError);
+    }
+  };
+
+  // Onboarding: shown automatically once per user (until tutorialCompletedAt is saved), and on demand.
+  const showTutorial = tutorialOpen || (settingsLoaded && !userSettings.tutorialCompletedAt && loadError !== 'denied');
+  const closeTutorial = async () => {
+    setTutorialOpen(false);
+    if (userSettings.tutorialCompletedAt) return;
+    const completedAt = new Date().toISOString();
+    setUserSettings((prev) => ({ ...prev, tutorialCompletedAt: completedAt })); // optimistic
+    try {
+      await saveUserSettings(uid, { tutorialCompletedAt: completedAt });
+    } catch (err) {
+      console.error('Failed to save tutorial state:', err); // worst case: the tutorial shows again next visit
     }
   };
 
@@ -227,6 +253,17 @@ export default function App() {
               </>
             )}
 
+            {user && (
+              <button
+                onClick={() => setTutorialOpen(true)}
+                className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                title={t.openTutorial}
+                aria-label={t.openTutorial}
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
+            )}
+
             <button
               onClick={() => setLang((l) => (l === 'he' ? 'en' : 'he'))}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium"
@@ -241,7 +278,7 @@ export default function App() {
               {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
             </button>
 
-            {user && <UserMenu user={user} t={t} />}
+            {user && <UserMenu user={user} t={t} onOpenTutorial={() => setTutorialOpen(true)} />}
           </div>
         </div>
       </header>
@@ -347,6 +384,8 @@ export default function App() {
           t={t}
         />
       )}
+
+      {user && showTutorial && <Tutorial lang={lang} t={t} onClose={closeTutorial} />}
 
       {/* Error toast (fixed to the iframe viewport bottom) */}
       {toast && (
