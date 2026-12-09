@@ -35,6 +35,7 @@ src/
 │   └── exportExcel.js             # 7-sheet .xlsx generator + sanitized .json export
 └── components/
     ├── RowActions.jsx             # Shared edit/delete row buttons + add/update form buttons
+    ├── SignInScreen.jsx           # Google sign-in screen (popup; "open in new tab" fallback inside iframes)
     ├── ProfileModal.jsx           # Create/Edit aquarium profile (dimensions, glass thickness, substrates, equipment, delete password)
     ├── DeleteProfileModal.jsx     # Warning dialog + SHA-256 password verification before deleting a profile
     ├── WaterTestsTab.jsx          # Log water parameters (date defaults to today), live CO2 estimator, test history table
@@ -111,8 +112,9 @@ src/
 2. **Bilingual & RTL Support:** Add all new UI labels to both `he` and `en` in `src/config/i18n.js`. Use logical Tailwind utilities (`text-start`, `end-0`, `ps-*`, `pe-*`) so RTL and LTR render cleanly.
 3. **Dark Mode:** Style every new component for both light and dark modes using Tailwind `dark:` variants.
 4. **Iframe / Mobile Friendly:** The app runs inside a Google Sites `<iframe>` on both desktop and mobile. Keep layouts responsive and avoid fixed viewport assumptions that break scrolling.
-5. **Security & Privacy:** Never display or export `deletePasswordHash` (keep it stripped in `exportProfileToJSON`). Always verify deletion via `hashPassword()` in `DeleteProfileModal.jsx`.
-6. **Code Comments:** Write all code comments and technical documentation in English.
+5. **Authentication & Access:** The app is private. Users sign in with Google (`signInWithGoogle` in `firebase.js`, `SignInScreen.jsx`); Firestore is subscribed to only while signed in. Real access control is enforced by Firestore security rules (managed in the Firebase Console, not in this repo) that allow read/write on `profiles` only to the owner account. A `permission-denied` load error shows the "no access" screen. Never hardcode the owner's email or UID in client code (the repo is public).
+6. **Security & Privacy:** Never display or export `deletePasswordHash` (keep it stripped in `exportProfileToJSON`). Always verify deletion via `hashPassword()` in `DeleteProfileModal.jsx`.
+7. **Code Comments:** Write all code comments and technical documentation in English.
 
 ---
 

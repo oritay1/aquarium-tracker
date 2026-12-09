@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app';
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import {
   getFirestore,
   collection,
@@ -21,6 +22,22 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
+export const auth = getAuth(app);
+
+// --- Authentication (Google sign-in). Access control itself is enforced by Firestore security rules. ---
+export function subscribeToAuth(callback) {
+  return onAuthStateChanged(auth, callback);
+}
+
+export async function signInWithGoogle() {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  await signInWithPopup(auth, provider);
+}
+
+export async function signOutUser() {
+  await signOut(auth);
+}
 const PROFILES_COLLECTION = 'profiles';
 
 // Scalar profile settings edited through ProfileModal. History arrays (waterTests, lights, ...) are

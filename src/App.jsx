@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Moon, Sun, Globe, Plus, Edit2, Trash2, Download, X,
+  Moon, Sun, Globe, Plus, Edit2, Trash2, Download, X, LogOut,
   Activity, Droplets, LineChart as ChartIcon, Lightbulb, Fish, ClipboardList, LayoutDashboard
 } from 'lucide-react';
 import { TRANSLATIONS } from './config/i18n';
 import { WATER_PARAMETERS } from './config/catalogs';
-import { subscribeToProfiles, createProfile, updateProfile, deleteProfile, mutateProfileList } from './services/firebase';
+import { subscribeToAuth, signOutUser, subscribeToProfiles, createProfile, updateProfile, deleteProfile, mutateProfileList } from './services/firebase';
 import { calculateTankVolumes, daysSince, calculateLightingMetrics, estimateCO2, getParamStatus } from './utils/calculations';
 import { exportProfileToExcel, exportProfileToJSON } from './utils/exportExcel';
+import SignInScreen from './components/SignInScreen';
 import ProfileModal from './components/ProfileModal';
 import DeleteProfileModal from './components/DeleteProfileModal';
 import WaterTestsTab from './components/WaterTestsTab';
@@ -23,9 +24,10 @@ export default function App() {
   const [dark, setDark] = useState(() => localStorage.getItem('aq_theme') === 'dark');
   const [activeProfileId, setActiveProfileId] = useState(() => localStorage.getItem('aq_profile') || '');
 
+  const [user, setUser] = useState(undefined); // undefined = checking session, null = signed out
   const [profiles, setProfiles] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState(''); // '' | 'error' | 'denied'
   const [toast, setToast] = useState('');
   const [activeTab, setActiveTab] = useState('dashboard');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
@@ -46,24 +48,37 @@ export default function App() {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
 
+  useEffect(() => subscribeToAuth((u) => {
+    setUser(u);
+    if (!u) {
+      // Signed out: drop any previously loaded private data from memory.
+      setProfiles([]);
+      setLoadError('');
+      setLoading(true);
+    }
+  }), []);
+
+  // Subscribe to profiles only while signed in; Firestore rules reject unauthenticated reads.
+  const uid = user?.uid;
   useEffect(() => {
+    if (!uid) return undefined;
     const unsub = subscribeToProfiles(
       (list) => {
         setProfiles(list);
         setLoading(false);
-        setLoadError(false);
+        setLoadError('');
         setActiveProfileId((prev) => {
           if (prev && list.some((p) => p.id === prev)) return prev;
           return list[0]?.id || '';
         });
       },
-      () => {
+      (err) => {
         setLoading(false);
-        setLoadError(true);
+        setLoadError(err?.code === 'permission-denied' ? 'denied' : 'error');
       }
     );
     return () => unsub();
-  }, []);
+  }, [uid]);
 
   useEffect(() => {
     if (activeProfileId) localStorage.setItem('aq_profile', activeProfileId);
@@ -215,12 +230,14 @@ export default function App() {
               </select>
             )}
 
+            {user && !loadError && (
             <button
               onClick={() => { setEditingProfile(null); setProfileModalOpen(true); }}
               className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-medium hover:bg-teal-700"
             >
               <Plus className="w-4 h-4" /> {t.newProfile}
             </button>
+            )}
 
             {activeProfile && (
               <>
@@ -273,13 +290,36 @@ export default function App() {
             >
               {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
             </button>
+
+            {user && (
+              <button
+                onClick={() => signOutUser()}
+                className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                title={`${t.signOut} (${user.email || ''})`}
+                aria-label={t.signOut}
+              >
+                <LogOut className="w-4 h-4 rtl:-scale-x-100" />
+              </button>
+            )}
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="max-w-6xl mx-auto px-4 py-6">
-        {loading ? (
+        {user === undefined ? (
+          <div className="text-center py-20 text-slate-500">{t.checkingSession}</div>
+        ) : user === null ? (
+          <SignInScreen t={t} />
+        ) : loadError === 'denied' ? (
+          <div className="text-center py-20 space-y-4">
+            <p className="text-red-600 dark:text-red-400">{t.accessDenied}</p>
+            <p className="text-sm text-slate-500">{t.signedInAs} <span dir="ltr">{user.email}</span></p>
+            <button onClick={() => signOutUser()} className="px-5 py-2.5 rounded-xl bg-teal-600 text-white font-medium">
+              {t.switchAccount}
+            </button>
+          </div>
+        ) : loading ? (
           <div className="text-center py-20 text-slate-500">{t.syncing}</div>
         ) : loadError && profiles.length === 0 ? (
           <div className="text-center py-20 space-y-4">
