@@ -57,3 +57,10 @@ Short records of choices that are not obvious from the code. Add a new entry (ne
 - **Context:** the `xlsx` package on npm stopped at 0.18.5 and has unfixed high advisories (prototype pollution, ReDoS). SheetJS publishes fixed versions only at `cdn.sheetjs.com`.
 - **Decision:** `package.json` pins `"xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"`. `exportProfileToExcel` is `async` and does `await import('xlsx')`, so the library is a separate chunk downloaded only when exporting.
 - **Consequences:** `npm outdated` won't report new SheetJS versions — check https://cdn.sheetjs.com/ and update the URL manually. `npm ci` needs access to that CDN. In Node (tests), call `XLSX.set_fs(fs)` before `writeFile`.
+
+## D12 — AI assistant through a Cloudflare Worker (2026-12-09)
+- **Context:** the app is static and its repo public, so a Claude API key cannot live in the browser. Firebase Cloud Functions would require the Blaze plan.
+- **Decision:** a small Cloudflare Worker (`worker/`) on the free plan holds the key. It accepts only the owner: a valid Firebase ID token (verified against Google's public keys, issuer/audience = the Firebase project) whose verified email equals the `OWNER_EMAIL` secret, from an allowed origin. The browser builds the aquarium snapshot (`utils/aiContext.js`) and sends it with the conversation; the Worker adds a fixed system prompt and streams the answer back as NDJSON.
+- **Details:** model `claude-opus-5-5` (configurable via `MODEL`), effort `medium`, server-side refusal fallback (`fallbacks: "default"`), automatic prompt caching. The Worker never reads or writes Firestore; phase 1 is read-only advice (no tools).
+- **Consequences:** the Worker is deployed separately (`npx wrangler deploy`), not by the GitHub Pages workflow. Snapshot data leaves Firebase for Anthropic's API (not used for training by default). Later phases (photo diagnosis, suggested tasks with confirmation) extend the same endpoint.
+

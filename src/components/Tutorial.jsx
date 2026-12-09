@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Waves, Layers, LayoutDashboard, Activity, Droplets, Lightbulb, Fish, CalendarClock, Info, Settings2, HelpCircle,
+  Waves, Layers, LayoutDashboard, Activity, Droplets, Lightbulb, Fish, CalendarClock, Info, Settings2, HelpCircle, Sparkles,
   ChevronLeft, ChevronRight, X, Globe,
 } from 'lucide-react';
 import { TUTORIAL_STEPS } from '../config/tutorial';
 import Tooltip from './Tooltip';
 
-const ICONS = { Waves, Layers, LayoutDashboard, Activity, Droplets, Lightbulb, Fish, CalendarClock, Info, Settings2, HelpCircle };
+const ICONS = { Waves, Layers, LayoutDashboard, Activity, Droplets, Lightbulb, Fish, CalendarClock, Info, Settings2, HelpCircle, Sparkles };
 
 // Step-by-step onboarding modal. Mounted only while open (see App.jsx).
 // `onClose` is called for finish, skip, ×, backdrop click and Escape — all count as "seen".

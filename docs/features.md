@@ -9,7 +9,7 @@ Each section: what the user sees → where the code is → notable logic. Keep t
 - Code: `App.jsx`, `SignInScreen.jsx`, `UserMenu.jsx`, `services/firebase.js` (auth section).
 
 ## Onboarding tutorial
-- 11-step modal describing every feature; last step explains how to reopen it.
+- 12-step modal describing every feature; last step explains how to reopen it.
 - Auto-opens once per user when `userSettings.tutorialCompletedAt` is missing (only after settings loaded successfully); any close (finish/skip/×/Esc/backdrop) saves the flag.
 - Reopen: "?" button in the header (next to the language toggle) or the account menu.
 - Language toggle inside the tutorial (switches the whole app; the current step is kept).
@@ -62,6 +62,13 @@ Each section: what the user sees → where the code is → notable logic. Keep t
 ## Maintenance log
 - Free-text entries with category; edit/delete. Also receives entries from completed tasks.
 - Code: `LogbookTab.jsx`.
+
+## AI assistant
+- "AI Assistant" tab: chat in he/en about the active aquarium; quick-prompt chips; answer streams in; stop, retry and "new chat".
+- Each request sends a text snapshot of the profile (`buildAquariumContext`: tank, latest value + status/range per parameter, last 10 tests, water changes, lights + calculated PAR/DLI, plants, livestock, tasks with due status, last 12 log entries) plus the conversation (last 30 messages). Nothing is written to Firestore; conversations live in memory per profile.
+- The model answers in plain text (no Markdown) and never changes data; it suggests what to record instead.
+- Disabled with a setup notice while `AI_ENDPOINT` is empty.
+- Code: `AssistantTab.jsx`, `services/ai.js`, `utils/aiContext.js`, `config/ai.js`, `worker/src/index.js` (system prompt, limits, model).
 
 ## Info popovers (ⓘ)
 - Explanations for calculated metrics and every water parameter; parameter popovers append the app's target range for the tank type.

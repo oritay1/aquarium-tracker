@@ -3,6 +3,7 @@
 Newest first. One entry per merged change; link decisions (`Dn`) where relevant.
 
 ## 2026-12-09
+- **AI assistant (phase 1):** new "AI Assistant" tab: chat about the active aquarium with quick prompts and streamed answers, via a Cloudflare Worker that verifies the owner and calls Claude (D12). Tutorial step added (12 steps).
 - **Dependencies:** `firebase` 13.5.0 (fixes `@grpc/grpc-js` advisory); `xlsx` moved to SheetJS 0.20.3 from the official CDN tarball (npm copy is abandoned and vulnerable) (D11). `npm audit --omit=dev` is clean.
 - **Bundle:** SheetJS is lazy-loaded on Excel export (own chunk, ~490 kB); initial JS 1,655 → 1,382 kB. Export failures show a toast.
 - **Tooltips:** instant hover descriptions on every icon button (edit, delete, calendar, skip, power, header actions, dashboard edit controls, close buttons, ⓘ); clearer "skip" text.

@@ -11,9 +11,10 @@
 | Export | `xlsx` (SheetJS 0.20.x from `cdn.sheetjs.com`, lazy-loaded via `import('xlsx')`) for Excel, native Blob for JSON |
 | Icons | `lucide-react` |
 | Hosting | GitHub Pages (static), embedded in Google Sites via `<iframe>` |
+| AI assistant | Cloudflare Worker (`worker/`) → Claude API (`@anthropic-ai/sdk`, default model `claude-opus-5-5`); auth by Firebase ID token |
 | CI/CD | `.github/workflows/deploy.yml` — build + deploy on push to `main` |
 
-There is no backend server and no Cloud Functions: all logic runs in the browser; access control is enforced only by Firestore security rules (see [data-model.md](data-model.md#security-rules)).
+There is no Firebase backend and no Cloud Functions: all app logic runs in the browser; data access control is enforced only by Firestore security rules (see [data-model.md](data-model.md#security-rules)). The single server-side piece is the AI Worker in `worker/` (deployed separately to Cloudflare, see [operations.md](operations.md#ai-assistant-worker)); it holds the Claude API key and never touches Firestore (D12).
 
 ## Directory map
 
@@ -26,13 +27,16 @@ src/
 │   ├── catalogs.js          # Substrates, light spectra/mounting, IP ratings, WATER_PARAMETERS (+ per-type overrides), stored category keys, task interval presets
 │   ├── dashboard.js         # Dashboard widget catalog, sizes, default layout
 │   ├── i18n.js              # UI strings: TRANSLATIONS.he / TRANSLATIONS.en
+│   ├── ai.js                # AI_ENDPOINT (Worker URL, '' = not configured) and quick-prompt ids
 │   ├── infoTexts.js         # ⓘ popover texts (metrics + param_<key>)
 │   └── tutorial.js          # Onboarding steps (he/en)
 ├── services/
-│   └── firebase.js          # The ONLY module that talks to Firebase (auth, profiles, photos, userSettings)
+│   ├── firebase.js          # The ONLY module that talks to Firebase (auth, profiles, photos, userSettings, getIdToken)
+│   └── ai.js                # askAssistant(): POST to the Worker, parse the NDJSON answer stream
 ├── hooks/
 │   └── usePhoto.js          # Load a photo doc by id (cached)
 ├── utils/                   # Pure logic, no React (except DOM canvas in images.js)
+│   ├── aiContext.js         # buildAquariumContext(profile): compact text snapshot sent to the assistant
 │   ├── calculations.js      # Volumes, dates (local!), CO₂, PAR/DLI, param range/status, hashing
 │   ├── lists.js             # newId, upsertById, removeById, sortByDateDesc
 │   ├── schedule.js          # Task status, advance/complete, Google Calendar URL, labels
@@ -58,7 +62,10 @@ src/
     ├── InhabitantsTab.jsx
     ├── ScheduleTab.jsx      # Also exports StatusChip, TaskDoneButton (used by Dashboard)
     ├── WaterChangeDoneDialog.jsx # Completion form for water-change tasks
-    └── LogbookTab.jsx
+    ├── LogbookTab.jsx
+    └── AssistantTab.jsx     # AI chat (conversation state owned by App, per profile)
+worker/                      # Cloudflare Worker (own package.json): verifies the owner's Firebase ID token, streams Claude's answer
+└── src/index.js
 ```
 
 Layering rule: `components → hooks/utils/services → config`. `config/` and `utils/` never import components; only `services/firebase.js` imports Firebase SDKs.
@@ -90,6 +97,7 @@ flowchart TD
 | `profiles` | `App` (from `onSnapshot`) | Firestore `profiles` |
 | `userSettings` (dashboard layout, tutorial flag) | `App` | Firestore `userSettings/{uid}` |
 | lang / theme / last profile | `App` | `localStorage` |
+| AI conversations (`aiChats`, per profile id) | `App` | memory only (lost on reload) |
 | Form drafts, edit mode, popovers | Each component | none |
 | Photo cache | `services/firebase.js` (module `Map`) | memory (session) |
 

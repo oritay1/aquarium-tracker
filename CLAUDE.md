@@ -18,6 +18,7 @@
 npm run dev      # http://localhost:5173/aquarium-tracker/  — uses the LIVE Firestore after sign-in
 npm run build
 npm run lint
+cd worker && npx wrangler deploy   # AI Worker — deployed by hand, not by CI
 ```
 Pushing to `main` auto-deploys (GitHub Actions). Work on a branch; merge to `main` only when the user asks.
 
@@ -28,7 +29,7 @@ Pushing to `main` auto-deploys (GitHub Actions). Work on a branch; merge to `mai
 3. **Backward compatibility:** existing documents may lack newer fields and may store numbers as strings. New fields are optional; coerce with `Number()`. Never rename stored keys (categories, placements, spectrum/mounting ids, water parameter keys, widget ids) — only add.
 4. **Dates:** local `YYYY-MM-DD` via `getTodayISO` / `toLocalISODate` / `parseLocalDate`; never `toISOString().split('T')[0]`.
 5. **Firebase access** only in `src/services/firebase.js`. No images or large blobs in profile documents (photos go to `photos/`). Per-user synced prefs go to `userSettings/{uid}`; `localStorage` only for per-device UI prefs.
-6. **Security & privacy:** access is enforced by Firestore rules in the Firebase Console (not in the repo). Never hardcode the owner's email/UID in code or docs (public repo). Never display or export `deletePasswordHash`.
+6. **Security & privacy:** access is enforced by Firestore rules in the Firebase Console (not in the repo). Never hardcode the owner's email/UID in code or docs (public repo). Never display or export `deletePasswordHash`. The Claude API key exists only as a Cloudflare Worker secret (`worker/`); never in `src/`, the repo, or the browser.
 7. **i18n & RTL:** every UI string in both `he` and `en` (`src/config/i18n.js`); explanations in `infoTexts.js`; onboarding in `tutorial.js`. Use logical Tailwind utilities (`ps-`, `pe-`, `start-`, `end-`, `text-start`).
 8. **Dark mode** variants on every surface; **iframe/mobile**-friendly layouts (no fixed viewport assumptions). Icon-only buttons are wrapped in `<Tooltip>` (with `aria-label`), never native `title`.
 9. **Code comments and technical docs in English.** User-facing replies to the owner are in Hebrew.

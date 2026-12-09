@@ -1,0 +1,11 @@
+# Cloudflare Worker that proxies the in-app AI assistant to the Claude API.
+# Secrets (never committed): ANTHROPIC_API_KEY, OWNER_EMAIL — set with `npx wrangler secret put <NAME>`.
+name = "aquarium-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+FIREBASE_PROJECT_ID = "aquarium-tracker-5afbd"
+ALLOWED_ORIGINS = "https://oritay1.github.io,http://localhost:5173"
+MODEL = "claude-opus-5-5"

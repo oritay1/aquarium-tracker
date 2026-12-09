@@ -80,6 +80,17 @@ export const TUTORIAL_STEPS = {
       ],
     },
     {
+      id: 'assistant',
+      icon: 'Sparkles',
+      title: 'עוזר AI שמכיר את האקווריום שלך',
+      body: 'בלשונית "עוזר AI" אפשר לשאול שאלות ולקבל המלצות. העוזר רואה סיכום של נתוני האקווריום: בדיקות מים, החלפות מים, תאורה, צמחים, דגים ומשימות.',
+      bullets: [
+        'שאלות מהירות כמו "מה כדאי לעשות השבוע?" זמינות בלחיצה.',
+        'השיחה נשמרת רק עד רענון הדף. "שיחה חדשה" מתחיל מההתחלה.',
+        'העוזר יכול לטעות, ולא משנה נתונים בעצמו.',
+      ],
+    },
+    {
       id: 'info',
       icon: 'Info',
       title: 'לא בטוח מה ערך מסוים אומר?',
@@ -175,6 +186,17 @@ export const TUTORIAL_STEPS = {
         'Tasks due today or overdue show a red counter on the tab.',
         '"Done" logs the task and schedules the next one. For a water-change task, a form asks for the percentage and records it under Water Changes.',
         'The calendar button adds the task to Google Calendar for phone notifications.',
+      ],
+    },
+    {
+      id: 'assistant',
+      icon: 'Sparkles',
+      title: 'An AI assistant that knows your tank',
+      body: 'In the "AI Assistant" tab you can ask questions and get recommendations. The assistant sees a summary of the aquarium\'s data: water tests, water changes, lighting, plants, livestock and tasks.',
+      bullets: [
+        'Quick questions such as "What should I do this week?" are one tap away.',
+        'The conversation lasts until the page is reloaded. "New chat" starts over.',
+        'The assistant can make mistakes and never changes your data by itself.',
       ],
     },
     {

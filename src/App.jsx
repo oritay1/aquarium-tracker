@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import {
   Moon, Sun, Globe, Plus, Edit2, Trash2, Download, X, HelpCircle,
-  Activity, Droplets, LineChart as ChartIcon, Lightbulb, Fish, ClipboardList, LayoutDashboard, CalendarClock
+  Activity, Droplets, LineChart as ChartIcon, Lightbulb, Fish, ClipboardList, LayoutDashboard, CalendarClock,
+  Sparkles,
 } from 'lucide-react';
 import { TRANSLATIONS } from './config/i18n';
 import { DEFAULT_DASHBOARD } from './config/dashboard';
@@ -25,6 +26,7 @@ import WaterChangesTab from './components/WaterChangesTab';
 import LightingTab from './components/LightingTab';
 import InhabitantsTab from './components/InhabitantsTab';
 import LogbookTab from './components/LogbookTab';
+import AssistantTab from './components/AssistantTab';
 
 export default function App() {
   // App-level preferences (separated from profile data)
@@ -38,6 +40,7 @@ export default function App() {
   const [loadError, setLoadError] = useState(''); // '' | 'error' | 'denied'
   const [toast, setToast] = useState('');
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [aiChats, setAiChats] = useState({}); // AI assistant conversations per profile id (in memory only)
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -183,6 +186,7 @@ export default function App() {
     { id: 'inhabitants', label: t.inhabitants, icon: Fish },
     { id: 'schedule', label: t.schedule, icon: CalendarClock, badge: dueCount },
     { id: 'logbook', label: t.logbook, icon: ClipboardList },
+    { id: 'assistant', label: t.assistant, icon: Sparkles },
   ];
 
   return (
@@ -377,6 +381,19 @@ export default function App() {
             {activeTab === 'inhabitants' && <InhabitantsTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} lang={lang} />}
             {activeTab === 'schedule' && <ScheduleTab key={activeId} profile={activeProfile} onMutate={mutateList} onMutateMany={mutateLists} t={t} lang={lang} userEmail={user.email} />}
             {activeTab === 'logbook' && <LogbookTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} />}
+            {activeTab === 'assistant' && (
+              <AssistantTab
+                key={activeId}
+                profile={activeProfile}
+                t={t}
+                lang={lang}
+                messages={aiChats[activeId] || []}
+                setMessages={(next) => setAiChats((prev) => ({
+                  ...prev,
+                  [activeId]: typeof next === 'function' ? next(prev[activeId] || []) : next,
+                }))}
+              />
+            )}
           </>
         )}
       </main>

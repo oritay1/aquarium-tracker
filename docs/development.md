@@ -73,6 +73,12 @@ Store it in `userSettings/{uid}` via `saveUserSettings(uid, {...})` (merge write
 - If logic changed in `utils/`: exercise it in a quick script across time zones (e.g. `TZ=Asia/Jerusalem` and `TZ=America/New_York`). There is no automated test suite yet.
 - Docs updated (`docs/`, `CLAUDE.md` if rules/schema changed, `changelog.md`).
 
+### Change the AI assistant
+- What the model knows about the tank: `utils/aiContext.js` (keep it deterministic and compact; add a section per new data type).
+- How it behaves (tone, format, rules) and limits (message count/size, model, effort): `worker/src/index.js` → `npx wrangler deploy`. Keep the system prompt stable (it is the cached prefix); per-request data goes after it.
+- UI strings `ai*` / quick prompts `aiQuick_<id>` (ids in `config/ai.js`) in both languages.
+- Test the Worker locally: `cd worker && npx wrangler dev --var OWNER_EMAIL:<you>` and point `AI_ENDPOINT` at `http://localhost:8787` temporarily (do not commit that).
+
 ### Update dependencies
 - `npm outdated`, then `npm install <pkg>@<version>`; run `npm audit --omit=dev` (should report 0 vulnerabilities).
 - `xlsx` is **not** from the npm registry: bump the version in the `cdn.sheetjs.com` tarball URL (see decisions D11).

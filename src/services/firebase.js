@@ -43,6 +43,12 @@ export async function signInWithGoogle() {
 export async function signOutUser() {
   await signOut(auth);
 }
+
+// Short-lived Firebase ID token of the signed-in user, sent to the AI Worker so it can verify the caller.
+export async function getIdToken() {
+  if (!auth.currentUser) throw new Error('not_signed_in');
+  return auth.currentUser.getIdToken();
+}
 const PROFILES_COLLECTION = 'profiles';
 const PHOTOS_COLLECTION = 'photos';
 const USER_SETTINGS_COLLECTION = 'userSettings';

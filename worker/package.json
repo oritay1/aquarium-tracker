@@ -1,0 +1,16 @@
+{
+  "name": "aquarium-ai-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}
