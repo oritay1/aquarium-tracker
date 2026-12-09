@@ -17,11 +17,11 @@ export default function RowActions({ onEdit, onDelete, t, children }) {
 }
 
 // Submit + "cancel edit" buttons for forms that double as add/edit forms.
-export function FormButtons({ editing, onCancel, t, colorCls, addLabel }) {
+export function FormButtons({ editing, onCancel, t, colorCls, addLabel, busy = false }) {
   return (
     <>
-      <button type="submit" className={`px-5 py-2 rounded-lg text-white text-sm font-medium shrink-0 ${colorCls}`}>
-        {editing ? t.update : addLabel || t.add}
+      <button type="submit" disabled={busy} className={`px-5 py-2 rounded-lg text-white text-sm font-medium shrink-0 disabled:opacity-60 ${colorCls}`}>
+        {busy ? t.saving : editing ? t.update : addLabel || t.add}
       </button>
       {editing && (
         <button type="button" onClick={onCancel} className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm shrink-0 hover:bg-slate-100 dark:hover:bg-slate-700">

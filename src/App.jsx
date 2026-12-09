@@ -1,14 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Moon, Sun, Globe, Plus, Edit2, Trash2, Download, X, LogOut,
-  Activity, Droplets, LineChart as ChartIcon, Lightbulb, Fish, ClipboardList, LayoutDashboard
+  Moon, Sun, Globe, Plus, Edit2, Trash2, Download, X,
+  Activity, Droplets, LineChart as ChartIcon, Lightbulb, Fish, ClipboardList, LayoutDashboard, CalendarClock
 } from 'lucide-react';
 import { TRANSLATIONS } from './config/i18n';
-import { WATER_PARAMETERS } from './config/catalogs';
-import { subscribeToAuth, signOutUser, subscribeToProfiles, createProfile, updateProfile, deleteProfile, mutateProfileList } from './services/firebase';
-import { calculateTankVolumes, daysSince, calculateLightingMetrics, estimateCO2, getParamStatus } from './utils/calculations';
+import { DEFAULT_DASHBOARD } from './config/dashboard';
+import {
+  subscribeToAuth, signOutUser, subscribeToProfiles, createProfile, updateProfile, deleteProfile,
+  mutateProfileLists, subscribeToUserSettings, saveUserSettings,
+} from './services/firebase';
+import { countDueTasks } from './utils/schedule';
 import { exportProfileToExcel, exportProfileToJSON } from './utils/exportExcel';
 import SignInScreen from './components/SignInScreen';
+import UserMenu from './components/UserMenu';
+import Dashboard from './components/Dashboard';
+import ScheduleTab from './components/ScheduleTab';
 import ProfileModal from './components/ProfileModal';
 import DeleteProfileModal from './components/DeleteProfileModal';
 import WaterTestsTab from './components/WaterTestsTab';
@@ -34,6 +40,7 @@ export default function App() {
   const [editingProfile, setEditingProfile] = useState(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const [userSettings, setUserSettings] = useState({}); // userSettings/{uid} document
 
   const t = TRANSLATIONS[lang];
 
@@ -53,6 +60,7 @@ export default function App() {
     if (!u) {
       // Signed out: drop any previously loaded private data from memory.
       setProfiles([]);
+      setUserSettings({});
       setLoadError('');
       setLoading(true);
     }
@@ -80,6 +88,12 @@ export default function App() {
     return () => unsub();
   }, [uid]);
 
+  // Per-user settings (dashboard layout). On error the defaults are used.
+  useEffect(() => {
+    if (!uid) return undefined;
+    return subscribeToUserSettings(uid, setUserSettings, () => setUserSettings({}));
+  }, [uid]);
+
   useEffect(() => {
     if (activeProfileId) localStorage.setItem('aq_profile', activeProfileId);
   }, [activeProfileId]);
@@ -104,20 +118,34 @@ export default function App() {
     }
   };
 
-  // Transactionally modify one history array of the active profile.
+  // Transactionally modify history arrays of the active profile: `mutateLists({ field: mutator, ... })`.
   // Resolves to true on success; on failure shows an error toast and resolves to false
   // (callers keep the user's form input when false).
-  const mutateList = async (field, mutator) => {
+  const mutateLists = async (mutators) => {
     if (!activeId) return false;
     try {
-      await mutateProfileList(activeId, field, mutator);
+      await mutateProfileLists(activeId, mutators);
       return true;
     } catch (err) {
-      console.error(`Failed to update ${field}:`, err);
+      console.error(`Failed to update ${Object.keys(mutators).join(', ')}:`, err);
       setToast(t.saveError);
       return false;
     }
   };
+  const mutateList = (field, mutator) => mutateLists({ [field]: mutator });
+
+  const dashboardLayout = Array.isArray(userSettings.dashboard) ? userSettings.dashboard : DEFAULT_DASHBOARD;
+  const handleLayoutChange = async (layout) => {
+    setUserSettings((prev) => ({ ...prev, dashboard: layout })); // optimistic
+    try {
+      await saveUserSettings(uid, { dashboard: layout });
+    } catch (err) {
+      console.error('Failed to save dashboard layout:', err);
+      setToast(t.saveError);
+    }
+  };
+
+  const dueCount = countDueTasks(activeProfile?.maintenanceTasks);
 
   const tabs = [
     { id: 'dashboard', label: t.dashboard, icon: LayoutDashboard },
@@ -126,87 +154,9 @@ export default function App() {
     { id: 'waterChanges', label: t.waterChanges, icon: Droplets },
     { id: 'lighting', label: t.lighting, icon: Lightbulb },
     { id: 'inhabitants', label: t.inhabitants, icon: Fish },
+    { id: 'schedule', label: t.schedule, icon: CalendarClock, badge: dueCount },
     { id: 'logbook', label: t.logbook, icon: ClipboardList },
   ];
-
-  const renderDashboard = () => {
-    if (!activeProfile) return null;
-    const vols = calculateTankVolumes(activeProfile.length, activeProfile.width, activeProfile.height, activeProfile.glassThickness);
-    const ageDays = daysSince(activeProfile.setupDate);
-    const lastWC = activeProfile.waterChanges?.[0];
-    const wcDays = lastWC ? daysSince(lastWC.date) : null;
-    const lightMetrics = calculateLightingMetrics(activeProfile);
-    const latestTest = activeProfile.waterTests?.[0];
-    const tankType = activeProfile.type || 'freshwater';
-    const params = WATER_PARAMETERS.filter((p) => p.types.includes(tankType));
-    const co2Est = latestTest ? estimateCO2(latestTest.ph, latestTest.kh) : null;
-
-    return (
-      <div className="space-y-6">
-        {/* Top KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl bg-white dark:bg-slate-800 p-4 border border-slate-200 dark:border-slate-700">
-            <div className="text-xs text-slate-500">{t.actualVolume}</div>
-            <div className="text-2xl font-bold text-teal-600 dark:text-teal-400">{activeProfile.actualVolume || vols.net} L</div>
-            <div className="text-xs text-slate-500">{activeProfile.type === 'saltwater' ? t.saltwater : t.freshwater} • {activeProfile.techLevel === 'highTech' ? t.highTech : t.lowTech}</div>
-          </div>
-
-          <div className="rounded-2xl bg-white dark:bg-slate-800 p-4 border border-slate-200 dark:border-slate-700">
-            <div className="text-xs text-slate-500">{t.tankAge}</div>
-            <div className="text-2xl font-bold">{ageDays !== null ? `${ageDays} ${t.days}` : '—'}</div>
-            <div className="text-xs text-slate-500">{activeProfile.setupDate || ''}</div>
-          </div>
-
-          <div className="rounded-2xl bg-white dark:bg-slate-800 p-4 border border-slate-200 dark:border-slate-700">
-            <div className="text-xs text-slate-500">{t.lastWaterChange}</div>
-            <div className="text-2xl font-bold text-sky-600 dark:text-sky-400">
-              {wcDays === null ? t.never : wcDays === 0 ? t.today : t.daysAgo.replace('{n}', wcDays)}
-            </div>
-            <div className="text-xs text-slate-500">{lastWC ? `${lastWC.percentage}% (${lastWC.date})` : ''}</div>
-          </div>
-
-          <div className="rounded-2xl bg-white dark:bg-slate-800 p-4 border border-slate-200 dark:border-slate-700">
-            <div className="text-xs text-slate-500">{t.estimatedPar}</div>
-            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-              {lightMetrics.valid ? `${lightMetrics.ppfdSubstrate}` : t.notAvailable}
-            </div>
-            <div className="text-xs text-slate-500">
-              {lightMetrics.valid ? `DLI: ${lightMetrics.dli} • ${t.lightLevels[lightMetrics.level] || lightMetrics.level}` : '—'}
-            </div>
-          </div>
-        </div>
-
-        {/* Latest Water Parameters Status Cards */}
-        <div className="rounded-2xl bg-white dark:bg-slate-800 p-5 border border-slate-200 dark:border-slate-700">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-base">{t.waterTests} {latestTest && <span className="text-xs font-normal text-slate-500">({latestTest.date})</span>}</h3>
-            {co2Est !== null && <span className="text-xs px-2.5 py-1 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-300">CO₂ ~{co2Est} mg/L</span>}
-          </div>
-          {latestTest ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-              {params.filter((p) => latestTest[p.key] !== undefined).map((p) => {
-                const val = latestTest[p.key];
-                const status = getParamStatus(p, val, tankType);
-                const statusCls = {
-                  ok: 'border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 dark:border-emerald-800',
-                  warn: 'border-amber-300 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800',
-                  danger: 'border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-800',
-                }[status] || 'border-slate-200 dark:border-slate-700';
-                return (
-                  <div key={p.key} className={`rounded-xl border p-3 ${statusCls}`}>
-                    <div className="text-xs font-medium text-slate-600 dark:text-slate-300">{p.label}</div>
-                    <div className="text-xl font-bold mt-0.5">{val} <span className="text-xs font-normal">{p.unit}</span></div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-sm text-slate-500">{t.noWaterTests}</p>
-          )}
-        </div>
-      </div>
-    );
-  };
 
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
@@ -291,16 +241,7 @@ export default function App() {
               {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
             </button>
 
-            {user && (
-              <button
-                onClick={() => signOutUser()}
-                className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-                title={`${t.signOut} (${user.email || ''})`}
-                aria-label={t.signOut}
-              >
-                <LogOut className="w-4 h-4 rtl:-scale-x-100" />
-              </button>
-            )}
+            {user && <UserMenu user={user} t={t} />}
           </div>
         </div>
       </header>
@@ -353,18 +294,35 @@ export default function App() {
                     }`}
                   >
                     <Icon className="w-4 h-4" /> {tab.label}
+                    {tab.badge > 0 && (
+                      <span className={`min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center ${active ? 'bg-white text-red-600' : 'bg-red-600 text-white'}`} title={t.tasksDue}>
+                        {tab.badge}
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </nav>
 
-            {activeTab === 'dashboard' && renderDashboard()}
+            {activeTab === 'dashboard' && (
+              <Dashboard
+                key={activeId}
+                profile={activeProfile}
+                t={t}
+                lang={lang}
+                layout={dashboardLayout}
+                onLayoutChange={handleLayoutChange}
+                onMutateMany={mutateLists}
+                onNavigate={setActiveTab}
+              />
+            )}
             {/* key={activeId} resets any half-filled/edit form state when switching profiles */}
             {activeTab === 'tests' && <WaterTestsTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} lang={lang} />}
             {activeTab === 'charts' && <ChartsTab key={activeId} profile={activeProfile} t={t} lang={lang} />}
-            {activeTab === 'waterChanges' && <WaterChangesTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} />}
+            {activeTab === 'waterChanges' && <WaterChangesTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} lang={lang} />}
             {activeTab === 'lighting' && <LightingTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} lang={lang} />}
-            {activeTab === 'inhabitants' && <InhabitantsTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} />}
+            {activeTab === 'inhabitants' && <InhabitantsTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} lang={lang} />}
+            {activeTab === 'schedule' && <ScheduleTab key={activeId} profile={activeProfile} onMutate={mutateList} onMutateMany={mutateLists} t={t} lang={lang} userEmail={user.email} />}
             {activeTab === 'logbook' && <LogbookTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} />}
           </>
         )}
@@ -377,6 +335,7 @@ export default function App() {
           onSave={handleSaveProfile}
           initialData={editingProfile}
           t={t}
+          lang={lang}
         />
       )}
 

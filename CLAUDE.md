@@ -22,28 +22,41 @@
 ## Directory Structure
 ```text
 src/
-├── App.jsx                        # Root layout, theme/lang toggles, profile selector, dashboard KPIs, tab router
+├── App.jsx                        # Root layout: auth gate, header (theme/lang/profile selector/user menu), tab router, user settings
 ├── index.css                      # Tailwind v4 entry + dark mode custom variant
 ├── config/
-│   ├── catalogs.js                # Static app catalogs: substrates, light spectra, mounting types, IP ratings, water parameters
+│   ├── catalogs.js                # Static catalogs: substrates, light spectra, mounting, IP ratings, water parameters (+ per-type ranges), category keys
+│   ├── dashboard.js               # Dashboard widget catalog, sizes and default layout
+│   ├── infoTexts.js               # Bilingual explanations shown by <InfoTip> (metrics + param_<key> per water parameter)
 │   └── i18n.js                    # Bilingual dictionary: Hebrew (he, RTL) and English (en, LTR)
 ├── services/
-│   └── firebase.js                # Firestore init + CRUD (subscribeToProfiles, createProfile, updateProfile, mutateProfileList, deleteProfile)
+│   └── firebase.js                # Firebase init, Google auth, profiles CRUD + transactional list writes, photos, user settings
+├── hooks/
+│   └── usePhoto.js                # Load a stored photo by id (cached)
 ├── utils/
 │   ├── calculations.js            # Volume, tank age, local dates, CO2 estimate, PAR/DLI model, param ranges/status, SHA-256 hashing
 │   ├── lists.js                   # Pure array helpers for history lists (newId, upsertById, removeById, sortByDateDesc)
-│   └── exportExcel.js             # 7-sheet .xlsx generator + sanitized .json export
+│   ├── schedule.js                # Maintenance tasks: due status, completion/skip, Google Calendar link, repeat labels
+│   ├── images.js                  # Client-side JPEG compression for photos
+│   ├── photos.js                  # Photo draft commit flow (upload new → save entry → delete replaced)
+│   └── exportExcel.js             # 8-sheet .xlsx generator + sanitized .json export
 └── components/
+    ├── Dashboard.jsx              # Customizable dashboard (widgets: stats, latest water values, tasks, logs, inhabitants, charts)
+    ├── InfoTip.jsx                # "i" button + popover explaining a metric or water parameter
+    ├── Photo.jsx                  # PhotoPicker (forms) and PhotoThumb (thumbnail + lightbox)
+    ├── ParamChart.jsx             # One water-parameter line chart with target range (used by ChartsTab and Dashboard)
+    ├── UserMenu.jsx               # Google profile picture + account menu (sign out)
     ├── RowActions.jsx             # Shared edit/delete row buttons + add/update form buttons
     ├── SignInScreen.jsx           # Google sign-in screen (popup; "open in new tab" fallback inside iframes)
     ├── ProfileModal.jsx           # Create/Edit aquarium profile (dimensions, glass thickness, substrates, equipment, delete password)
     ├── DeleteProfileModal.jsx     # Warning dialog + SHA-256 password verification before deleting a profile
     ├── WaterTestsTab.jsx          # Log water parameters (date defaults to today), live CO2 estimator, test history table
-    ├── ChartsTab.jsx              # Per-parameter Recharts line graphs with target range shading and timeframe filters (7d/30d/90d/All)
+    ├── ChartsTab.jsx              # Per-parameter charts with timeframe filters (7d/30d/90d/All)
     ├── WaterChangesTab.jsx        # Log water changes (% + auto-calculated liters from actual volume)
-    ├── LightingTab.jsx            # Manage multiple light fixtures + substrate PAR / DLI / lm-per-L dashboard
-    ├── InhabitantsTab.jsx         # Manage plants (with placement) and livestock (fish, shrimp, snails, corals + quantities)
-    └── LogbookTab.jsx             # Free-text maintenance journal (trimming, filter cleaning, dosing, algae)
+    ├── LightingTab.jsx            # Manage light fixtures (on/off) + substrate PAR / DLI / lm-per-L summary
+    ├── InhabitantsTab.jsx         # Plants (placement) and livestock (category, quantity), each with an optional photo
+    ├── ScheduleTab.jsx            # Recurring/one-time maintenance tasks: done (logs it), skip, add to Google Calendar
+    └── LogbookTab.jsx             # Free-text maintenance journal
 ```
 
 ---
@@ -77,17 +90,21 @@ src/
        "waterSource": "string",
        "deletePasswordHash": "string (SHA-256 hex)",
        "lights": [{ "id", "name", "quantity", "watts", "lumens", "dimming", "spectrum", "kelvin", "hasUva", "mounting", "heightAboveWater", "ipRating", "startTime", "endTime", "lifespanHours", "active" }],
-       "plants": [{ "id", "name", "placement", "notes" }],
-       "livestock": [{ "id", "name", "category", "quantity", "notes" }],
+       "plants": [{ "id", "name", "placement", "notes", "photoId?" }],
+       "livestock": [{ "id", "name", "category", "quantity", "notes", "photoId?" }],
        "waterTests": [{ "id", "date", "nh3", "no2", "no3", "ph", "gh", "kh", "cl2", "co2", "temp", "tds", "po4", "fe", "salinity", "ca", "mg", "notes" }],
        "waterChanges": [{ "id", "date", "percentage", "liters", "notes" }],
-       "maintenanceLogs": [{ "id", "date", "category", "notes" }],
+       "maintenanceLogs": [{ "id", "date", "category", "notes", "taskId?" }],
+       "maintenanceTasks": [{ "id", "title", "category", "intervalDays (0 = one-time)", "dueDate", "time", "notes", "lastDone", "createdAt" }],
        "createdAt": "ISO string",
        "updatedAt": "ISO string"
      }
      ```
 
-3. **Write Rules (prevent lost data across devices):**
+3. **Other Firestore Collections:**
+   - `photos/{photoId}`: `{ profileId, dataUrl (compressed JPEG), width, height, createdAt }`. Cloud Storage needs the paid Blaze plan, so photos live in Firestore, one per document; entries reference them via `photoId`. Deleting an entry/profile deletes its photos.
+   - `userSettings/{uid}`: per-user preferences that must sync across devices (currently `dashboard`: ordered widget ids, see `config/dashboard.js`).
+4. **Write Rules (prevent lost data across devices):**
    - History arrays (`waterTests`, `waterChanges`, `maintenanceLogs`, `lights`, `plants`, `livestock`) are modified ONLY via `mutateProfileList(profileId, field, mutator)`, which runs a Firestore transaction on the server copy. In components, call the `onMutate(field, mutator)` prop (resolves `true`/`false`; reset forms only on `true`).
    - `updateProfile` / `createProfile` write only the scalar settings listed in `PROFILE_FIELDS` (`firebase.js`); never pass arrays through them.
    - Stored category values (`PLANT_PLACEMENTS`, `LIVESTOCK_CATEGORIES`, `LOG_CATEGORIES`, light `spectrum`/`mounting` ids) are persisted English keys — never rename them; translate via `i18n.js` maps only.

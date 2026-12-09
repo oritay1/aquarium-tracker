@@ -4,6 +4,7 @@ import { LIGHT_SPECTRUM_TYPES, MOUNTING_TYPES, IP_RATINGS } from '../config/cata
 import { calculateLightingMetrics, calculatePhotoperiodHours } from '../utils/calculations';
 import { newId, upsertById, removeById } from '../utils/lists';
 import RowActions, { FormButtons, EditingBadge } from './RowActions';
+import InfoTip from './InfoTip';
 
 const EMPTY_LIGHT = {
   name: '',
@@ -80,26 +81,26 @@ export default function LightingTab({ profile, onMutate, t, lang }) {
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="rounded-xl bg-white/80 dark:bg-slate-900/60 p-3">
-                <div className="text-xs text-slate-500">{t.estimatedPar}</div>
+                <div className="text-xs text-slate-500 flex items-center gap-1">{t.estimatedPar} <InfoTip topic="par" lang={lang} t={t} /></div>
                 <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">{metrics.ppfdSubstrate}</div>
                 <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                   {t.lightLevels[metrics.level] || metrics.level} <span dir="ltr">(µmol/m²/s)</span>
                 </div>
               </div>
               <div className="rounded-xl bg-white/80 dark:bg-slate-900/60 p-3">
-                <div className="text-xs text-slate-500">{t.dliLabel}</div>
+                <div className="text-xs text-slate-500 flex items-center gap-1">{t.dliLabel} <InfoTip topic="dli" lang={lang} t={t} /></div>
                 <div className="text-2xl font-bold">{metrics.dli}</div>
                 <div className="text-xs text-slate-500"><span dir="ltr">mol/m²/day</span> ({metrics.avgHours}h)</div>
               </div>
               <div className="rounded-xl bg-white/80 dark:bg-slate-900/60 p-3">
-                <div className="text-xs text-slate-500">{t.lumensPerLiter}</div>
+                <div className="text-xs text-slate-500 flex items-center gap-1">{t.lumensPerLiter} <InfoTip topic="lumensPerLiter" lang={lang} t={t} /></div>
                 <div className="text-2xl font-bold">{metrics.lumensPerLiter}</div>
                 <div className="text-xs text-slate-500">{metrics.totalLumens} {t.lumensTotal}</div>
               </div>
               <div className="rounded-xl bg-white/80 dark:bg-slate-900/60 p-3">
-                <div className="text-xs text-slate-500">{t.totalPower}</div>
+                <div className="text-xs text-slate-500 flex items-center gap-1">{t.totalPower} <InfoTip topic="totalPower" lang={lang} t={t} /></div>
                 <div className="text-2xl font-bold">{metrics.totalWatts} W</div>
-                <div className="text-xs text-slate-500">{t.surfacePar}: ~{metrics.ppfdSurface}</div>
+                <div className="text-xs text-slate-500 flex items-center gap-1">{t.surfacePar}: ~{metrics.ppfdSurface} <InfoTip topic="surfacePar" lang={lang} t={t} /></div>
               </div>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-3">{t.parDisclaimer}</p>
@@ -165,7 +166,7 @@ export default function LightingTab({ profile, onMutate, t, lang }) {
             </select>
           </div>
           <div>
-            <label className={labelCls}>{t.schedule}</label>
+            <label className={labelCls}>{t.photoperiodLabel}</label>
             <div className="flex items-center gap-2">
               <input type="time" className={inputCls} value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} />
               <span>-</span>

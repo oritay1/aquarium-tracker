@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceArea } from 'recharts';
 import { WATER_PARAMETERS } from '../config/catalogs';
-import { getISODateDaysAgo, getParamRange } from '../utils/calculations';
+import { getISODateDaysAgo } from '../utils/calculations';
+import ParamChart from './ParamChart';
 
 export default function ChartsTab({ profile, t, lang }) {
   const [rangeDays, setRangeDays] = useState(0); // 0 = All
@@ -45,35 +45,7 @@ export default function ChartsTab({ profile, t, lang }) {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {paramsWithData.map((p) => {
-            const range = getParamRange(p, tankType);
-            const chartData = tests
-              .filter((x) => x[p.key] !== undefined)
-              .map((x) => ({ date: x.date, value: x[p.key] }));
-
-            return (
-              <div key={p.key} className="rounded-2xl bg-white dark:bg-slate-800 p-5 shadow-sm border border-slate-200 dark:border-slate-700">
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="font-bold text-sm">
-                    {p.label} — {lang === 'he' ? p.nameHe : p.nameEn} {p.unit && `(${p.unit})`}
-                  </h4>
-                  <span className="text-xs text-slate-500">
-                    {t.targetRange} <span dir="ltr">{range.min}–{range.max}</span>
-                  </span>
-                </div>
-                <div className="h-56" dir="ltr">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={chartData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.25} />
-                      <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                      <YAxis tick={{ fontSize: 11 }} domain={['auto', 'auto']} />
-                      <Tooltip />
-                      <ReferenceArea y1={range.min} y2={range.max} fill="#10b981" fillOpacity={0.12} />
-                      <Line type="monotone" dataKey="value" stroke={p.color} strokeWidth={2.5} dot={{ r: 4 }} />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            );
+            return <ParamChart key={p.key} param={p} tests={tests} tankType={tankType} t={t} lang={lang} />;
           })}
         </div>
       )}

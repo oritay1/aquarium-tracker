@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { BASE_SUBSTRATES, MAIN_SUBSTRATES } from '../config/catalogs';
 import { pickProfileFields } from '../services/firebase';
 import { calculateTankVolumes, hashPassword, getTodayISO } from '../utils/calculations';
+import InfoTip from './InfoTip';
 
 const EMPTY_PROFILE = {
   name: '',
@@ -26,7 +27,7 @@ const EMPTY_PROFILE = {
 };
 
 // Mounted only while open (see App.jsx), so initial state is derived once from initialData.
-export default function ProfileModal({ onClose, onSave, initialData, t }) {
+export default function ProfileModal({ onClose, onSave, initialData, t, lang }) {
   const [form, setForm] = useState(() => {
     if (initialData) {
       // Copy only editable settings; never carry history arrays, id or the stored hash into the form.
@@ -130,11 +131,11 @@ export default function ProfileModal({ onClose, onSave, initialData, t }) {
               </div>
             </div>
             <div className="flex flex-wrap gap-4 text-xs text-slate-600 dark:text-slate-300 pt-1">
-              <span>{t.grossVolume}: <strong>{vols.gross} L</strong></span>
-              <span>{t.netVolume}: <strong>{vols.net} L</strong></span>
+              <span className="inline-flex items-center gap-1">{t.grossVolume} <InfoTip topic="grossVolume" lang={lang} t={t} />: <strong>{vols.gross} L</strong></span>
+              <span className="inline-flex items-center gap-1">{t.netVolume} <InfoTip topic="netVolume" lang={lang} t={t} />: <strong>{vols.net} L</strong></span>
             </div>
             <div>
-              <label className="block text-xs mb-1">{t.actualVolume}</label>
+              <label className="flex items-center gap-1 text-xs mb-1">{t.actualVolume} <InfoTip topic="actualVolume" lang={lang} t={t} /></label>
               <input type="number" step="0.5" placeholder={vols.net ? `${Math.round(vols.net * 0.85)}` : ''} className={inputCls} value={form.actualVolume} onChange={(e) => setForm({ ...form, actualVolume: e.target.value })} />
             </div>
           </div>

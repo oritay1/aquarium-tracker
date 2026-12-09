@@ -3,6 +3,9 @@ import { Fish, Leaf } from 'lucide-react';
 import { PLANT_PLACEMENTS, LIVESTOCK_CATEGORIES } from '../config/catalogs';
 import { newId, upsertById, removeById } from '../utils/lists';
 import RowActions, { FormButtons, EditingBadge } from './RowActions';
+import { PhotoPicker, PhotoThumb } from './Photo';
+import { commitPhotoDraft, withPhotoId } from '../utils/photos';
+import { deletePhoto } from '../services/firebase';
 
 const EMPTY_PLANT = { name: '', placement: 'Midground', notes: '' };
 const EMPTY_ANIMAL = { name: '', category: 'Fish', quantity: 1, notes: '' };
@@ -12,41 +15,56 @@ export default function InhabitantsTab({ profile, onMutate, t }) {
   const [editingPlant, setEditingPlant] = useState(null);
   const [animal, setAnimal] = useState(EMPTY_ANIMAL);
   const [editingAnimal, setEditingAnimal] = useState(null);
+  // Photo drafts: undefined = unchanged, null = remove, object = new image (see Photo.jsx)
+  const [plantPhoto, setPlantPhoto] = useState(undefined);
+  const [animalPhoto, setAnimalPhoto] = useState(undefined);
+  const [saving, setSaving] = useState(false);
 
-  const resetPlant = () => { setPlant(EMPTY_PLANT); setEditingPlant(null); };
-  const resetAnimal = () => { setAnimal(EMPTY_ANIMAL); setEditingAnimal(null); };
+  const resetPlant = () => { setPlant(EMPTY_PLANT); setEditingPlant(null); setPlantPhoto(undefined); };
+  const resetAnimal = () => { setAnimal(EMPTY_ANIMAL); setEditingAnimal(null); setAnimalPhoto(undefined); };
 
-  const submitPlant = async (e) => {
+  // Shared add/edit flow for both lists, including photo upload/replacement.
+  const saveEntry = async ({ field, editingEntry, values, prefix, draft, reset }) => {
+    const base = { ...(editingEntry || {}), ...values, id: editingEntry ? editingEntry.id : newId(prefix) };
+    setSaving(true);
+    const ok = await commitPhotoDraft({
+      profileId: profile.id,
+      previousPhotoId: editingEntry?.photoId,
+      draft,
+      writeEntry: (photoId) => {
+        const entry = withPhotoId(base, photoId);
+        // New entries are appended at the end (original behavior); edits stay in place.
+        return onMutate(field, (list) => (editingEntry ? upsertById(list, entry) : [...list, entry]));
+      },
+    });
+    setSaving(false);
+    if (ok) reset();
+  };
+
+  const submitPlant = (e) => {
     e.preventDefault();
-    if (!plant.name.trim()) return;
-    const entry = { ...(editingPlant || {}), ...plant, name: plant.name.trim(), id: editingPlant ? editingPlant.id : newId('pl') };
-    // New plants are appended at the end (original behavior); edits stay in place.
-    const ok = await onMutate('plants', (list) => (editingPlant ? upsertById(list, entry) : [...list, entry]));
-    if (ok) resetPlant();
+    if (!plant.name.trim() || saving) return;
+    saveEntry({ field: 'plants', editingEntry: editingPlant, values: { ...plant, name: plant.name.trim() }, prefix: 'pl', draft: plantPhoto, reset: resetPlant });
   };
 
-  const submitAnimal = async (e) => {
+  const submitAnimal = (e) => {
     e.preventDefault();
-    if (!animal.name.trim()) return;
-    const entry = {
-      ...(editingAnimal || {}),
-      ...animal,
-      name: animal.name.trim(),
-      quantity: Number(animal.quantity) || 1,
-      id: editingAnimal ? editingAnimal.id : newId('lv'),
-    };
-    const ok = await onMutate('livestock', (list) => (editingAnimal ? upsertById(list, entry) : [...list, entry]));
-    if (ok) resetAnimal();
+    if (!animal.name.trim() || saving) return;
+    saveEntry({
+      field: 'livestock',
+      editingEntry: editingAnimal,
+      values: { ...animal, name: animal.name.trim(), quantity: Number(animal.quantity) || 1 },
+      prefix: 'lv',
+      draft: animalPhoto,
+      reset: resetAnimal,
+    });
   };
 
-  const deletePlant = async (id) => {
-    const ok = await onMutate('plants', (list) => removeById(list, id));
-    if (ok && editingPlant?.id === id) resetPlant();
-  };
-
-  const deleteAnimal = async (id) => {
-    const ok = await onMutate('livestock', (list) => removeById(list, id));
-    if (ok && editingAnimal?.id === id) resetAnimal();
+  const deleteEntry = async (field, entry, editingEntry, reset) => {
+    const ok = await onMutate(field, (list) => removeById(list, entry.id));
+    if (!ok) return;
+    if (entry.photoId) deletePhoto(entry.photoId).catch((err) => console.warn('Photo cleanup failed:', err));
+    if (editingEntry?.id === entry.id) reset();
   };
 
   const inputCls = 'w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-sm';
@@ -68,22 +86,24 @@ export default function InhabitantsTab({ profile, onMutate, t }) {
               {PLANT_PLACEMENTS.map((p) => <option key={p} value={p}>{t.placements[p]}</option>)}
             </select>
           </div>
+          <PhotoPicker existingPhotoId={editingPlant?.photoId} draft={plantPhoto} onChange={setPlantPhoto} t={t} />
           <div className="flex flex-wrap sm:flex-nowrap gap-2">
             <input className={inputCls} placeholder={t.notes} value={plant.notes} onChange={(e) => setPlant({ ...plant, notes: e.target.value })} />
-            <FormButtons editing={!!editingPlant} onCancel={resetPlant} t={t} colorCls="bg-emerald-600 hover:bg-emerald-700" />
+            <FormButtons editing={!!editingPlant} onCancel={resetPlant} busy={saving} t={t} colorCls="bg-emerald-600 hover:bg-emerald-700" />
           </div>
         </form>
         <div className="space-y-2">
           {(profile.plants || []).map((p) => (
             <div key={p.id} className={rowCls(editingPlant?.id === p.id)}>
-              <div>
+              <PhotoThumb photoId={p.photoId} alt={p.name} t={t} />
+              <div className="flex-1 min-w-0">
                 <span className="font-semibold">{p.name}</span>
                 <span className="mx-2 text-xs text-emerald-600 dark:text-emerald-400">({t.placements[p.placement] || p.placement})</span>
                 {p.notes && <div className="text-xs text-slate-500">{p.notes}</div>}
               </div>
               <RowActions
-                onEdit={() => { setEditingPlant(p); setPlant({ name: p.name || '', placement: p.placement || 'Midground', notes: p.notes || '' }); }}
-                onDelete={() => deletePlant(p.id)}
+                onEdit={() => { setEditingPlant(p); setPlantPhoto(undefined); setPlant({ name: p.name || '', placement: p.placement || 'Midground', notes: p.notes || '' }); }}
+                onDelete={() => deleteEntry('plants', p, editingPlant, resetPlant)}
                 t={t}
               />
             </div>
@@ -105,23 +125,25 @@ export default function InhabitantsTab({ profile, onMutate, t }) {
               {LIVESTOCK_CATEGORIES.map((c) => <option key={c} value={c}>{t.livestockCategories[c]}</option>)}
             </select>
           </div>
+          <PhotoPicker existingPhotoId={editingAnimal?.photoId} draft={animalPhoto} onChange={setAnimalPhoto} t={t} />
           <div className="flex flex-wrap sm:flex-nowrap gap-2">
             <input className={inputCls} placeholder={t.notes} value={animal.notes} onChange={(e) => setAnimal({ ...animal, notes: e.target.value })} />
-            <FormButtons editing={!!editingAnimal} onCancel={resetAnimal} t={t} colorCls="bg-sky-600 hover:bg-sky-700" />
+            <FormButtons editing={!!editingAnimal} onCancel={resetAnimal} busy={saving} t={t} colorCls="bg-sky-600 hover:bg-sky-700" />
           </div>
         </form>
         <div className="space-y-2">
           {(profile.livestock || []).map((f) => (
             <div key={f.id} className={rowCls(editingAnimal?.id === f.id)}>
-              <div>
+              <PhotoThumb photoId={f.photoId} alt={f.name} t={t} />
+              <div className="flex-1 min-w-0">
                 <span className="font-semibold">{f.name}</span>
                 <span className="mx-2 px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-xs font-bold">×{f.quantity}</span>
                 <span className="text-xs text-slate-500">{t.livestockCategories[f.category] || f.category}</span>
                 {f.notes && <div className="text-xs text-slate-500">{f.notes}</div>}
               </div>
               <RowActions
-                onEdit={() => { setEditingAnimal(f); setAnimal({ name: f.name || '', category: f.category || 'Fish', quantity: f.quantity || 1, notes: f.notes || '' }); }}
-                onDelete={() => deleteAnimal(f.id)}
+                onEdit={() => { setEditingAnimal(f); setAnimalPhoto(undefined); setAnimal({ name: f.name || '', category: f.category || 'Fish', quantity: f.quantity || 1, notes: f.notes || '' }); }}
+                onDelete={() => deleteEntry('livestock', f, editingAnimal, resetAnimal)}
                 t={t}
               />
             </div>

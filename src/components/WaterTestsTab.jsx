@@ -4,6 +4,7 @@ import { WATER_PARAMETERS } from '../config/catalogs';
 import { estimateCO2, getTodayISO, getParamStatus } from '../utils/calculations';
 import { newId, sortByDateDesc, upsertById, removeById } from '../utils/lists';
 import RowActions, { FormButtons, EditingBadge } from './RowActions';
+import InfoTip from './InfoTip';
 
 const STATUS_TEXT_CLS = {
   warn: 'text-amber-600 dark:text-amber-400 font-semibold',
@@ -83,10 +84,12 @@ export default function WaterTestsTab({ profile, onMutate, t, lang }) {
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
           {params.map((p) => (
             <div key={p.key}>
-              <label className="block text-xs text-slate-600 dark:text-slate-300 mb-1">
-                {p.label} ({lang === 'he' ? p.nameHe : p.nameEn}) {p.unit && `[${p.unit}]`}
-              </label>
+              <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 mb-1">
+                <label htmlFor={`wt-${p.key}`}>{p.label} ({lang === 'he' ? p.nameHe : p.nameEn}) {p.unit && `[${p.unit}]`}</label>
+                <InfoTip param={p.key} tankType={tankType} lang={lang} t={t} />
+              </div>
               <input
+                id={`wt-${p.key}`}
                 type="number"
                 step="any"
                 className={inputCls}
@@ -99,7 +102,7 @@ export default function WaterTestsTab({ profile, onMutate, t, lang }) {
 
         {co2Est !== null && (
           <div className="rounded-xl bg-teal-50 dark:bg-teal-900/30 border border-teal-200 dark:border-teal-800 p-3 text-sm">
-            <strong>{t.co2Estimate}:</strong> {co2Est} mg/L
+            <strong className="inline-flex items-center gap-1">{t.co2Estimate} <InfoTip topic="co2Estimate" lang={lang} t={t} />:</strong> {co2Est} mg/L
             {profile.isFertilized && <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">{t.activeSoilCo2Note}</p>}
           </div>
         )}

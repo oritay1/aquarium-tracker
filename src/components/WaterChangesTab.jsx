@@ -3,8 +3,9 @@ import { Droplets } from 'lucide-react';
 import { calculateTankVolumes, getTodayISO } from '../utils/calculations';
 import { newId, sortByDateDesc, upsertById, removeById } from '../utils/lists';
 import RowActions, { FormButtons, EditingBadge } from './RowActions';
+import InfoTip from './InfoTip';
 
-export default function WaterChangesTab({ profile, onMutate, t }) {
+export default function WaterChangesTab({ profile, onMutate, t, lang }) {
   const [date, setDate] = useState(getTodayISO());
   const [percentage, setPercentage] = useState('30');
   const [notes, setNotes] = useState('');
@@ -72,7 +73,7 @@ export default function WaterChangesTab({ profile, onMutate, t }) {
             <input type="number" min="1" max="100" className={inputCls} value={percentage} onChange={(e) => setPercentage(e.target.value)} required />
           </div>
           <div className="flex items-end pb-2 text-sm text-slate-600 dark:text-slate-300">
-            {t.litersChanged}: <strong className="mx-1">{liters} L</strong>
+            <span className="inline-flex items-center gap-1">{t.litersChanged} <InfoTip topic="waterChangeLiters" lang={lang} t={t} />:</span> <strong className="mx-1">{liters} L</strong>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-3">

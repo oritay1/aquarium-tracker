@@ -79,6 +79,7 @@ export function exportProfileToExcel(profile) {
     Name: p.name,
     Placement: p.placement || '',
     Notes: p.notes || '',
+    HasPhoto: p.photoId ? 'Yes' : 'No',
   }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(plantRows.length ? plantRows : [{ Info: 'No plants' }]), 'Plants');
 
@@ -87,6 +88,7 @@ export function exportProfileToExcel(profile) {
     Category: f.category || '',
     Quantity: f.quantity || 1,
     Notes: f.notes || '',
+    HasPhoto: f.photoId ? 'Yes' : 'No',
   }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(liveRows.length ? liveRows : [{ Info: 'No livestock' }]), 'Livestock');
 
@@ -96,6 +98,17 @@ export function exportProfileToExcel(profile) {
     Notes: m.notes || '',
   }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(logRows.length ? logRows : [{ Info: 'No logs' }]), 'Maintenance Log');
+
+  const taskRows = (profile.maintenanceTasks || []).map((x) => ({
+    Task: x.title,
+    Category: x.category || '',
+    RepeatEveryDays: Number(x.intervalDays) || 'One-time',
+    NextDue: x.dueDate || '',
+    Time: x.time || '',
+    LastDone: x.lastDone || '',
+    Notes: x.notes || '',
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(taskRows.length ? taskRows : [{ Info: 'No tasks' }]), 'Maintenance Schedule');
 
   const safeName = (profile.name || 'aquarium').replace(/[^a-zA-Z0-9א-ת_-]/g, '_');
   XLSX.writeFile(wb, `${safeName}_export_${getTodayISO()}.xlsx`);

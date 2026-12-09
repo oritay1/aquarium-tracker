@@ -45,7 +45,10 @@ export const IP_RATINGS = ['IP68', 'IPX8', 'IP67', 'IP65', 'IP44', 'Not Waterpro
 // display labels live in i18n.js (placements / livestockCategories / logCategories).
 export const PLANT_PLACEMENTS = ['Foreground', 'Midground', 'Background', 'Epiphyte', 'Floating'];
 export const LIVESTOCK_CATEGORIES = ['Fish', 'Shrimp', 'Snail', 'Coral'];
-export const LOG_CATEGORIES = ['General', 'Trimming', 'Filter', 'Dosing', 'Algae'];
+export const LOG_CATEGORIES = ['General', 'Trimming', 'Filter', 'Dosing', 'Algae', 'WaterChange', 'WaterTest'];
+
+// Repeat presets for maintenance tasks (days; 0 = one-time). Any positive integer is allowed via "custom".
+export const TASK_INTERVAL_PRESETS = [0, 1, 3, 7, 14, 30];
 
 // Target ranges: [min, max] = ideal (green), outside = amber, beyond warnMin/warnMax = red.
 // `overrides` replaces any of these per tank type (see getParamRange in utils/calculations.js).
