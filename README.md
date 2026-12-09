@@ -13,6 +13,7 @@ A real-time, cloud-synced web application for tracking aquarium maintenance, wat
 - **Customizable Dashboard:** Add, remove and reorder widgets (stats, latest water values, charts, tasks, log, inhabitants); synced per user.
 - **Maintenance Schedule:** Recurring or one-time tasks with due/overdue badges, "done" logging, and one-click "Add to Google Calendar" for phone reminders.
 - **Photos & Explanations:** Optional photos for plants and livestock, and info popovers explaining every calculated metric and water parameter.
+- **Built-in Guide:** A step-by-step tutorial on first sign-in, available any time from the "?" button.
 - **Private by Default:** Google sign-in; Firestore rules restrict all data to the owner account.
 - **Bilingual & Theme Support:** Instant toggle between Hebrew (RTL) and English (LTR), plus Light/Dark mode.
 - **Full Data Export:** Export an entire profile to a structured 8-sheet Excel workbook (`.xlsx`) or full `.json` backup.
@@ -28,5 +29,6 @@ Open `http://localhost:5173/aquarium-tracker/`.
 ## Deployment
 Pushing to the `main` branch triggers `.github/workflows/deploy.yml`, which builds the Vite app and publishes it automatically to GitHub Pages.
 
-## AI Maintenance Context
-See [`CLAUDE.md`](./CLAUDE.md) for full architecture details, Firestore schema, calculation formulas, and development guidelines.
+## Documentation
+- [`docs/`](./docs/README.md) — architecture, data model, features, calculations, development recipes, operations, design decisions and changelog.
+- [`CLAUDE.md`](./CLAUDE.md) — the short rule set for AI coding agents (loaded automatically by Claude Code).
