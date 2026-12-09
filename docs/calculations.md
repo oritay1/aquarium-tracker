@@ -6,12 +6,16 @@ Source of truth: `src/utils/calculations.js`, `src/utils/schedule.js`, and the n
 - All calendar dates are local `YYYY-MM-DD`. Use `getTodayISO()`, `toLocalISODate(date)`, `parseLocalDate(str)`, `getISODateDaysAgo(n)`.
 - Day differences use `Math.round(ms / 86_400_000)` so 23 h / 25 h DST days still count as one day.
 - Why: `toISOString()` is UTC, which shifts the date in Israel between midnight and 02:00–03:00.
+- Display: `formatDate(iso)` → `DD/MM/YYYY`, `formatDate(iso, { short: true })` → `DD/MM`. Digits and `/` form a single LTR run, so the day stays on the left in RTL text.
 
 ## Volume
 - `t = glassThickness / 10` (cm)
 - Gross = `L × W × H / 1000`
 - Net = `(L − 2t) × (W − 2t) × (H − t) / 1000`
 - Actual volume (if not entered) = `round(net × 0.85)` — applied when the profile is saved.
+
+## Water change liters
+`estimateWaterChangeLiters(profile, %)` = `round1(volume × % / 100)`, where volume = `actualVolume` or the calculated net volume. Used by the Water Changes tab and the task completion dialog.
 
 ## CO₂ estimate
 `CO₂ ≈ 3 × KH × 10^(7 − pH)` (mg/L). Returns `null` unless both pH and KH are positive numbers. UI shows an over-estimation caveat when `isFertilized` (active soil lowers pH without CO₂).
@@ -45,9 +49,9 @@ Then:
 
 ## Maintenance scheduling (`utils/schedule.js`)
 - `daysUntil(due)` → negative when overdue. Status: overdue / today / soon (≤ 3 days) / later.
-- Done (`advanceTask(task, today, true)`): `next = today + interval`; one-time tasks return `null` (removed).
+- Done (`advanceTask(task, doneDate, true)`): `next = doneDate + interval` (doneDate defaults to today; the water-change dialog lets the user pick an earlier date); `lastDone = doneDate`; one-time tasks return `null` (removed).
 - Skip (`markDone = false`): `next = dueDate + interval`, repeated until it is after today.
-- `buildTaskCompletion(task, markDone)` returns transaction mutators for `maintenanceTasks` (+ `maintenanceLogs` when done). Idempotent per task per day: if the server copy already has `lastDone == today`, or a log with the same `taskId` and date exists, nothing changes.
+- `buildTaskCompletion(task, markDone, { doneDate, waterChange })` returns transaction mutators for `maintenanceTasks` plus, when done, `waterChanges` (if `waterChange` is given) or `maintenanceLogs`. Idempotent per task per completion date: if the server copy already has `lastDone == doneDate`, or a record with the same `taskId` and date exists, nothing changes.
 - Google Calendar recurrence: interval divisible by 7 → `RRULE:FREQ=WEEKLY;INTERVAL=n/7`, else `RRULE:FREQ=DAILY;INTERVAL=n`.
 
 ## Photos

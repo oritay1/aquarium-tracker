@@ -385,7 +385,7 @@ export default function App() {
         />
       )}
 
-      {user && showTutorial && <Tutorial lang={lang} t={t} onClose={closeTutorial} />}
+      {user && showTutorial && <Tutorial lang={lang} t={t} onClose={closeTutorial} onToggleLang={() => setLang((l) => (l === 'he' ? 'en' : 'he'))} />}
 
       {/* Error toast (fixed to the iframe viewport bottom) */}
       {toast && (

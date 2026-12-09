@@ -56,6 +56,7 @@ src/
     ├── LightingTab.jsx
     ├── InhabitantsTab.jsx
     ├── ScheduleTab.jsx      # Also exports StatusChip, TaskDoneButton (used by Dashboard)
+    ├── WaterChangeDoneDialog.jsx # Completion form for water-change tasks
     └── LogbookTab.jsx
 ```
 

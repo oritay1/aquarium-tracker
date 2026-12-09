@@ -30,8 +30,8 @@ History arrays (written **only** via transactional mutators, see [architecture.m
 | Array | Item shape | Order |
 |-------|-----------|-------|
 | `waterTests` | `{ id, date, notes, <paramKey>: number … }` — only measured params are present | newest first |
-| `waterChanges` | `{ id, date, percentage, liters, notes }` | newest first |
-| `maintenanceLogs` | `{ id, date, category, notes, taskId? }` — `taskId` set when created by completing a task | newest first |
+| `waterChanges` | `{ id, date, percentage, liters, notes, taskId? }` — `taskId` set when recorded by completing a water-change task | newest first |
+| `maintenanceLogs` | `{ id, date, category, notes, taskId? }` — `taskId` set when created by completing a (non-water-change) task | newest first |
 | `maintenanceTasks` | `{ id, title, category, intervalDays (0 = one-time), dueDate, time ('' or 'HH:MM'), notes, lastDone?, createdAt }` | any (UI sorts by due) |
 | `lights` | `{ id, name, quantity, watts, lumens, dimming, spectrum, kelvin, hasUva, mounting, heightAboveWater, ipRating, startTime, endTime, lifespanHours, active }` — numeric inputs may be strings | insertion |
 | `plants` | `{ id, name, placement, notes, photoId? }` | insertion |
@@ -68,7 +68,7 @@ These English strings are persisted; display labels are in `i18n.js`. Adding new
 
 ## Invariants
 
-1. Calendar dates are local `YYYY-MM-DD` strings (never derived from `toISOString()`).
+1. Calendar dates are stored as local `YYYY-MM-DD` strings (never derived from `toISOString()`) and displayed as `DD/MM/YYYY` via `formatDate`.
 2. New fields are optional; code must handle their absence (e.g. a light without `active` is on; an entry without `photoId` has no photo).
 3. Numeric-looking inputs may be stored as strings; always coerce with `Number()` when calculating.
 4. Never write `undefined` into Firestore (it is rejected) — delete the key instead (see `withPhotoId`).

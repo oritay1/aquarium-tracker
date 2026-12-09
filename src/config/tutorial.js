@@ -75,7 +75,7 @@ export const TUTORIAL_STEPS = {
       body: 'מגדירים משימות תחזוקה חד-פעמיות או חוזרות, למשל החלפת מים כל שבוע או ניקוי פילטר כל שבועיים.',
       bullets: [
         'משימות להיום או באיחור מסומנות במונה אדום על הלשונית.',
-        '"בוצע" רושם את המשימה ביומן וקובע את המועד הבא.',
+        '"בוצע" רושם את המשימה ביומן וקובע את המועד הבא. במשימת החלפת מים נפתח חלון לרישום האחוז, וההחלפה נכנסת ללשונית החלפות מים.',
         'כפתור היומן מוסיף את המשימה ליומן Google, ומשם מגיעות התראות לטלפון.',
       ],
     },
@@ -173,7 +173,7 @@ export const TUTORIAL_STEPS = {
       body: 'Set up one-time or recurring maintenance tasks, such as a weekly water change or cleaning the filter every two weeks.',
       bullets: [
         'Tasks due today or overdue show a red counter on the tab.',
-        '"Done" logs the task and schedules the next one.',
+        '"Done" logs the task and schedules the next one. For a water-change task, a form asks for the percentage and records it under Water Changes.',
         'The calendar button adds the task to Google Calendar for phone notifications.',
       ],
     },

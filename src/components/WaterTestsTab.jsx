@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { PlusCircle } from 'lucide-react';
 import { WATER_PARAMETERS } from '../config/catalogs';
-import { estimateCO2, getTodayISO, getParamStatus } from '../utils/calculations';
+import { estimateCO2, getTodayISO, getParamStatus, formatDate } from '../utils/calculations';
 import { newId, sortByDateDesc, upsertById, removeById } from '../utils/lists';
 import RowActions, { FormButtons, EditingBadge } from './RowActions';
 import InfoTip from './InfoTip';
@@ -126,7 +126,7 @@ export default function WaterTestsTab({ profile, onMutate, t, lang }) {
           <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
             {(profile.waterTests || []).map((row) => (
               <tr key={row.id} className={editing?.id === row.id ? 'bg-amber-50 dark:bg-amber-900/20' : 'hover:bg-slate-50 dark:hover:bg-slate-700/40'}>
-                <td className="p-3 font-medium whitespace-nowrap">{row.date}</td>
+                <td className="p-3 font-medium whitespace-nowrap">{formatDate(row.date)}</td>
                 {params.map((p) => (
                   <td key={p.key} className={`p-3 ${STATUS_TEXT_CLS[getParamStatus(p, row[p.key], tankType)] || ''}`}>
                     {row[p.key] !== undefined ? row[p.key] : '—'}

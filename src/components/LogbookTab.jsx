@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { ClipboardList } from 'lucide-react';
 import { LOG_CATEGORIES } from '../config/catalogs';
-import { getTodayISO } from '../utils/calculations';
+import { getTodayISO, formatDate } from '../utils/calculations';
 import { newId, sortByDateDesc, upsertById, removeById } from '../utils/lists';
 import RowActions, { FormButtons, EditingBadge } from './RowActions';
 
@@ -65,7 +65,7 @@ export default function LogbookTab({ profile, onMutate, t }) {
         {(profile.maintenanceLogs || []).map((m) => (
           <div key={m.id} className={`flex items-start justify-between gap-3 rounded-xl bg-white dark:bg-slate-800 p-4 border ${editing?.id === m.id ? 'border-amber-400 dark:border-amber-600' : 'border-slate-200 dark:border-slate-700'}`}>
             <div>
-              <div className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">{m.date} • {t.logCategories[m.category] || m.category}</div>
+              <div className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">{formatDate(m.date)} • {t.logCategories[m.category] || m.category}</div>
               <div className="text-sm mt-1">{m.notes}</div>
             </div>
             <RowActions onEdit={() => startEdit(m)} onDelete={() => handleDelete(m.id)} t={t} />

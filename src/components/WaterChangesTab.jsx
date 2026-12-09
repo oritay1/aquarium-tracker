@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Droplets } from 'lucide-react';
-import { calculateTankVolumes, getTodayISO } from '../utils/calculations';
+import { estimateWaterChangeLiters, getTodayISO, formatDate } from '../utils/calculations';
 import { newId, sortByDateDesc, upsertById, removeById } from '../utils/lists';
 import RowActions, { FormButtons, EditingBadge } from './RowActions';
 import InfoTip from './InfoTip';
@@ -12,8 +12,7 @@ export default function WaterChangesTab({ profile, onMutate, t, lang }) {
   const [editing, setEditing] = useState(null);
   const formRef = useRef(null);
 
-  const netVol = Number(profile.actualVolume) || calculateTankVolumes(profile.length, profile.width, profile.height, profile.glassThickness).net;
-  const estLiters = netVol > 0 ? Math.round((netVol * (Number(percentage) || 0)) / 100 * 10) / 10 : 0;
+  const estLiters = estimateWaterChangeLiters(profile, percentage);
   // When editing without changing the percentage, keep the liters originally recorded
   // (the tank volume may have been edited since).
   const keepOriginalLiters = editing && Number(percentage) === Number(editing.percentage);
@@ -87,7 +86,7 @@ export default function WaterChangesTab({ profile, onMutate, t, lang }) {
           <div key={w.id} className={`flex items-center justify-between gap-3 rounded-xl bg-white dark:bg-slate-800 p-4 border ${editing?.id === w.id ? 'border-amber-400 dark:border-amber-600' : 'border-slate-200 dark:border-slate-700'}`}>
             <div>
               <div className="font-semibold text-sm">
-                {w.date} — <span className="text-sky-600 dark:text-sky-400">{w.percentage}%</span> {w.liters > 0 && `(~${w.liters}L)`}
+                {formatDate(w.date)} — <span className="text-sky-600 dark:text-sky-400">{w.percentage}%</span> {w.liters > 0 && `(~${w.liters}L)`}
               </div>
               {w.notes && <div className="text-xs text-slate-500 mt-1">{w.notes}</div>}
             </div>

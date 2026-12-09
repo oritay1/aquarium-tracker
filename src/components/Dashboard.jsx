@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Settings2, ArrowUp, ArrowDown, X, Plus, RotateCcw, Check, Leaf, Fish } from 'lucide-react';
 import { WATER_PARAMETERS } from '../config/catalogs';
 import { DASHBOARD_WIDGETS, DEFAULT_DASHBOARD, CHART_WIDGET_PREFIX, widgetSize, isKnownWidget } from '../config/dashboard';
-import { calculateTankVolumes, daysSince, calculateLightingMetrics, estimateCO2, getParamStatus, getISODateDaysAgo } from '../utils/calculations';
+import { calculateTankVolumes, daysSince, calculateLightingMetrics, estimateCO2, getParamStatus, getISODateDaysAgo, formatDate } from '../utils/calculations';
 import { sortTasksByDue } from '../utils/schedule';
 import InfoTip from './InfoTip';
 import ParamChart from './ParamChart';
@@ -121,7 +121,7 @@ export default function Dashboard({ profile, t, lang, layout, onLayoutChange, on
         );
       case 'tankAge': {
         const age = daysSince(profile.setupDate);
-        return <StatCard title={t.tankAge} info={info('tankAge')} value={age !== null ? `${age} ${t.days}` : '—'} sub={profile.setupDate || ''} />;
+        return <StatCard title={t.tankAge} info={info('tankAge')} value={age !== null ? `${age} ${t.days}` : '—'} sub={formatDate(profile.setupDate)} />;
       }
       case 'lastWaterChange':
         return (
@@ -130,12 +130,12 @@ export default function Dashboard({ profile, t, lang, layout, onLayoutChange, on
             info={info('lastWaterChange')}
             value={daysAgoText(wcDays)}
             valueCls="text-sky-600 dark:text-sky-400"
-            sub={lastWC ? `${lastWC.percentage}% (${lastWC.date})` : ''}
+            sub={lastWC ? `${lastWC.percentage}% (${formatDate(lastWC.date)})` : ''}
           />
         );
       case 'lastTest': {
         const last = tests[0];
-        return <StatCard title={t.widgets.lastTest} info={info('lastTest')} value={daysAgoText(last ? daysSince(last.date) : null)} sub={last?.date || ''} />;
+        return <StatCard title={t.widgets.lastTest} info={info('lastTest')} value={daysAgoText(last ? daysSince(last.date) : null)} sub={formatDate(last?.date)} />;
       }
       case 'par':
         return (
@@ -166,7 +166,7 @@ export default function Dashboard({ profile, t, lang, layout, onLayoutChange, on
             info={info('co2Estimate')}
             value={est !== null ? `~${est}` : t.notAvailable}
             valueCls="text-teal-600 dark:text-teal-400"
-            sub={est !== null ? `mg/L (${test.date})` : '—'}
+            sub={est !== null ? `mg/L (${formatDate(test.date)})` : '—'}
           />
         );
       }
@@ -192,7 +192,7 @@ export default function Dashboard({ profile, t, lang, layout, onLayoutChange, on
           <div className={`${CARD} p-5`}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-base">
-                {t.waterTests} {newest && <span className="text-xs font-normal text-slate-500">({newest})</span>}
+                {t.waterTests} {newest && <span className="text-xs font-normal text-slate-500">({formatDate(newest)})</span>}
               </h3>
               <LinkButton onClick={() => onNavigate('tests')}>{t.addWaterTest}</LinkButton>
             </div>
@@ -204,7 +204,7 @@ export default function Dashboard({ profile, t, lang, layout, onLayoutChange, on
                       {p.label} <InfoTip param={p.key} tankType={tankType} lang={lang} t={t} />
                     </div>
                     <div className="text-xl font-bold mt-0.5">{value} <span className="text-xs font-normal">{p.unit}</span></div>
-                    {date !== newest && <div className="text-[11px] text-slate-500">{date}</div>}
+                    {date !== newest && <div className="text-[11px] text-slate-500">{formatDate(date)}</div>}
                   </div>
                 ))}
               </div>
@@ -230,7 +230,7 @@ export default function Dashboard({ profile, t, lang, layout, onLayoutChange, on
                       <span className="font-medium truncate">{task.title}</span>
                       <StatusChip task={task} t={t} />
                     </div>
-                    <TaskDoneButton task={task} onMutateMany={onMutateMany} t={t} compact />
+                    <TaskDoneButton task={task} profile={profile} onMutateMany={onMutateMany} t={t} lang={lang} compact />
                   </li>
                 ))}
               </ul>
@@ -252,7 +252,7 @@ export default function Dashboard({ profile, t, lang, layout, onLayoutChange, on
               <ul className="space-y-2">
                 {logs.map((m) => (
                   <li key={m.id} className="text-sm">
-                    <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">{m.date} • {t.logCategories[m.category] || m.category}</span>
+                    <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">{formatDate(m.date)} • {t.logCategories[m.category] || m.category}</span>
                     <div className="truncate">{m.notes}</div>
                   </li>
                 ))}

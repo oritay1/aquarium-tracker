@@ -35,10 +35,25 @@ export function toLocalISODate(date = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
+// Display format for stored "YYYY-MM-DD" dates: "DD/MM/YYYY" (or "DD/MM" when short).
+// Storage stays ISO (sortable, timezone-free); only the UI uses this. Digits and "/" form one
+// left-to-right run in RTL text, so the day is always on the left.
+export function formatDate(dateStr, { short = false } = {}) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+  if (!m) return dateStr || '';
+  return short ? `${m[3]}/${m[2]}` : `${m[3]}/${m[2]}/${m[1]}`;
+}
+
 export function getISODateDaysAgo(days) {
   const d = new Date();
   d.setDate(d.getDate() - days);
   return toLocalISODate(d);
+}
+
+// Liters for a water change of `percentage` %, using the profile's actual volume (or net volume).
+export function estimateWaterChangeLiters(profile, percentage) {
+  const vol = Number(profile.actualVolume) || calculateTankVolumes(profile.length, profile.width, profile.height, profile.glassThickness).net;
+  return vol > 0 ? Math.round(((vol * (Number(percentage) || 0)) / 100) * 10) / 10 : 0;
 }
 
 export function daysSince(dateStr) {

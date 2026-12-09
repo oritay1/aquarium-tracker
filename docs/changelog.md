@@ -3,6 +3,9 @@
 Newest first. One entry per merged change; link decisions (`Dn`) where relevant.
 
 ## 2026-12-09
+- **Tutorial language toggle** (He/En) inside the onboarding modal.
+- **Water-change tasks:** "Done" opens a dialog (date, %, notes) and records a real entry in Water Changes (D10).
+- **Date display:** `DD/MM/YYYY` everywhere in the UI (charts `DD/MM`); storage unchanged (D9).
 - **Onboarding tutorial:** 11-step bilingual guide, shown once per user (`userSettings.tutorialCompletedAt`), reopenable via the header "?" button and the account menu.
 - **Documentation:** added `docs/` (architecture, data model, features, calculations, development, operations, decisions, changelog); `CLAUDE.md` slimmed to rules + pointers.
 - **Fix:** marking a task done twice (double click / two screens) created duplicate log entries; completion is now idempotent per day and the button locks while saving.

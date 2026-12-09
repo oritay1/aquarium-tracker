@@ -106,30 +106,44 @@ export function isDoneToday(task) {
   return task.lastDone === getTodayISO();
 }
 
-// Builds the atomic update for "done" (reschedule + log entry) or "skip" (reschedule only).
-// Idempotent per day: a second "done" for the same task on the same day (double click, or from
-// another device/screen) changes nothing, because both mutators check the server copy.
-export function buildTaskCompletion(task, markDone) {
-  const today = getTodayISO();
-  const next = advanceTask(task, today, markDone);
+// Builds the atomic update for "done" (reschedule + record) or "skip" (reschedule only).
+// Options (done only):
+//   doneDate    - completion date (default today); the next due date is doneDate + interval
+//   waterChange - { percentage, liters, notes } → recorded in `waterChanges` (instead of the log)
+// Idempotent per task per completion date: a second "done" for the same task and date (double click,
+// another screen or device) changes nothing, because every mutator checks the server copy.
+export function buildTaskCompletion(task, markDone, { doneDate = getTodayISO(), waterChange = null } = {}) {
+  const next = markDone ? advanceTask(task, doneDate, true) : advanceTask(task, getTodayISO(), false);
   const mutators = {
     maintenanceTasks: (list) => {
       const current = list.find((x) => x.id === task.id);
       if (!current) return list; // deleted on another device meanwhile
-      if (markDone && current.lastDone === today) return list; // already done today
+      if (markDone && current.lastDone === doneDate) return list; // already completed for this date
       return next ? upsertById(list, next) : removeById(list, task.id);
     },
   };
-  if (markDone) {
+  if (!markDone) return mutators;
+
+  const alreadyRecorded = (list) => list.some((x) => x.taskId === task.id && x.date === doneDate);
+  if (waterChange) {
+    const entry = {
+      id: newId('wc'),
+      date: doneDate,
+      percentage: Number(waterChange.percentage),
+      liters: waterChange.liters,
+      notes: (waterChange.notes || '').trim(),
+      taskId: task.id,
+    };
+    mutators.waterChanges = (list) => (alreadyRecorded(list) ? list : sortByDateDesc([entry, ...list]));
+  } else {
     const logEntry = {
       id: newId('lg'),
-      date: today,
+      date: doneDate,
       category: LOG_CATEGORIES.includes(task.category) ? task.category : 'General',
       notes: `✓ ${task.title}${task.notes ? ` – ${task.notes}` : ''}`,
       taskId: task.id,
     };
-    mutators.maintenanceLogs = (list) =>
-      list.some((l) => l.taskId === task.id && l.date === today) ? list : sortByDateDesc([logEntry, ...list]);
+    mutators.maintenanceLogs = (list) => (alreadyRecorded(list) ? list : sortByDateDesc([logEntry, ...list]));
   }
   return mutators;
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Waves, Layers, LayoutDashboard, Activity, Droplets, Lightbulb, Fish, CalendarClock, Info, Settings2, HelpCircle,
-  ChevronLeft, ChevronRight, X,
+  ChevronLeft, ChevronRight, X, Globe,
 } from 'lucide-react';
 import { TUTORIAL_STEPS } from '../config/tutorial';
 
@@ -9,7 +9,7 @@ const ICONS = { Waves, Layers, LayoutDashboard, Activity, Droplets, Lightbulb, F
 
 // Step-by-step onboarding modal. Mounted only while open (see App.jsx).
 // `onClose` is called for finish, skip, ×, backdrop click and Escape — all count as "seen".
-export default function Tutorial({ lang, t, onClose }) {
+export default function Tutorial({ lang, t, onClose, onToggleLang }) {
   const steps = TUTORIAL_STEPS[lang] || TUTORIAL_STEPS.en;
   const [index, setIndex] = useState(0);
   const step = steps[index];
@@ -46,9 +46,21 @@ export default function Tutorial({ lang, t, onClose }) {
       >
         <div className="flex items-center justify-between px-5 pt-4">
           <span className="text-xs font-medium text-slate-500">{t.tutorialStep.replace('{n}', index + 1).replace('{total}', steps.length)}</span>
-          <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t.dismiss}>
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            {/* Switches the whole app language; the tutorial keeps the current step. */}
+            <button
+              type="button"
+              onClick={onToggleLang}
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
+              title={t.switchLanguage}
+              aria-label={t.switchLanguage}
+            >
+              <Globe className="w-3.5 h-3.5" /> {lang === 'he' ? 'English' : 'עברית'}
+            </button>
+            <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t.dismiss}>
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         <div className="px-6 pb-2 pt-3 text-center">

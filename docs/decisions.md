@@ -42,3 +42,13 @@ Short records of choices that are not obvious from the code. Add a new entry (ne
 ## D8 — Stored enum values are English keys (2026-12-09)
 **Decision:** Categories/placements/ids are stored as fixed English keys and translated at render time.
 **Why:** Translating stored values would break filtering and existing data when labels change.
+
+## D9 — ISO storage, DD/MM/YYYY display (2026-12-09)
+**Decision:** Dates remain `YYYY-MM-DD` in Firestore and exports; the UI formats them with `formatDate` as `DD/MM/YYYY`.
+**Why:** The owner reads dates day-first; ISO strings keep sorting, comparisons and backward compatibility trivial. Changing stored values would require a data migration.
+**Consequence:** Excel/JSON exports keep ISO dates (sortable). Native `<input type="date">` display follows the browser/OS locale and cannot be forced by the app.
+
+## D10 — Water-change tasks record a real water change (2026-12-09)
+**Decision:** Completing a `WaterChange` task opens a dialog and writes a `waterChanges` entry (not a log entry), atomically with rescheduling.
+**Why:** A log line can't say how much water was changed, and the Water Changes tab / "last water change" card stayed stale.
+**Alternatives:** Navigate to the Water Changes tab (two steps, easy to forget rescheduling); log + water change (duplicate history).

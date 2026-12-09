@@ -12,6 +12,7 @@ Each section: what the user sees → where the code is → notable logic. Keep t
 - 11-step modal describing every feature; last step explains how to reopen it.
 - Auto-opens once per user when `userSettings.tutorialCompletedAt` is missing (only after settings loaded successfully); any close (finish/skip/×/Esc/backdrop) saves the flag.
 - Reopen: "?" button in the header (next to the language toggle) or the account menu.
+- Language toggle inside the tutorial (switches the whole app; the current step is kept).
 - Code: `Tutorial.jsx`, `config/tutorial.js`, `App.jsx` (`showTutorial`, `closeTutorial`).
 
 ## Profiles
@@ -51,10 +52,12 @@ Each section: what the user sees → where the code is → notable logic. Keep t
 ## Maintenance schedule
 - Tasks: title, category (same keys as the log), repeat (one-time, presets, or custom days), due date, optional time, notes.
 - Status chips: overdue / today / tomorrow / in N days; red counter on the tab for overdue + today.
-- **Done**: in one transaction, reschedules (next = completion date + interval) or removes a one-time task, and appends a log entry (`✓ title`, `taskId`). Idempotent per task per day; the button disables while saving and becomes "Done today".
+- **Done**: in one transaction, reschedules (next = completion date + interval) or removes a one-time task, and records the completion. Idempotent per task per completion date; the button disables while saving and becomes "Done today".
+  - Regular tasks → log entry (`✓ title`, `taskId`) in `maintenanceLogs`.
+  - **Water-change tasks** (`category: 'WaterChange'`) → `WaterChangeDoneDialog` asks for date (default today, editable), percentage (default = last change), notes; liters are calculated; the change is added to `waterChanges` (with `taskId`) instead of the log, so the Water Changes tab and "last water change" update.
 - **Skip** (recurring only): advances from the current due date without logging.
 - **Add to Google Calendar**: opens a pre-filled event (all-day, or 30-min timed event in the browser's time zone) with an `RRULE` for recurrence, in the signed-in Google account (`authuser`). Calendar notifications provide phone reminders. Not synced back — edits in the app don't update the calendar event.
-- Code: `ScheduleTab.jsx` (also `StatusChip`, `TaskDoneButton`), `utils/schedule.js`.
+- Code: `ScheduleTab.jsx` (also `StatusChip`, `TaskDoneButton`), `WaterChangeDoneDialog.jsx`, `utils/schedule.js`.
 
 ## Maintenance log
 - Free-text entries with category; edit/delete. Also receives entries from completed tasks.
@@ -67,5 +70,6 @@ Each section: what the user sees → where the code is → notable logic. Keep t
 
 ## Cross-cutting
 - Hebrew (RTL) / English (LTR) toggle; light/dark theme.
+- Dates are displayed as `DD/MM/YYYY` (charts: `DD/MM` ticks) via `formatDate`; stored as ISO. Native date inputs follow the browser/OS locale.
 - Error toast on failed writes; forms keep their input on failure.
 - Real-time sync across devices; concurrent edits are merged safely by transactions.

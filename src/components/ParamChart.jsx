@@ -1,6 +1,6 @@
 import React from 'react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceArea } from 'recharts';
-import { getParamRange } from '../utils/calculations';
+import { getParamRange, formatDate } from '../utils/calculations';
 import InfoTip from './InfoTip';
 
 // Line chart of one water parameter with its target range shaded.
@@ -29,9 +29,9 @@ export default function ParamChart({ param, tests, tankType, t, lang, heightCls 
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.25} />
-              <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+              <XAxis dataKey="date" tick={{ fontSize: 11 }} tickFormatter={(d) => formatDate(d, { short: true })} />
               <YAxis tick={{ fontSize: 11 }} domain={['auto', 'auto']} />
-              <Tooltip />
+              <Tooltip labelFormatter={(d) => formatDate(d)} />
               <ReferenceArea y1={range.min} y2={range.max} fill="#10b981" fillOpacity={0.12} />
               <Line type="monotone" dataKey="value" stroke={param.color} strokeWidth={2.5} dot={{ r: 4 }} />
             </LineChart>
