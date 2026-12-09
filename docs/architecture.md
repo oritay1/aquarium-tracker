@@ -46,6 +46,7 @@ src/
     ├── Dashboard.jsx        # Configurable widget grid + edit mode
     ├── ParamChart.jsx       # One parameter line chart (used by ChartsTab and Dashboard)
     ├── InfoTip.jsx          # ⓘ button + popover
+    ├── Tooltip.jsx          # Instant hover/focus tooltip for icon buttons (portal, viewport-clamped)
     ├── Photo.jsx            # PhotoPicker (forms), PhotoThumb (+ lightbox)
     ├── RowActions.jsx       # Edit/delete buttons, FormButtons, EditingBadge
     ├── ProfileModal.jsx     # Create/edit profile settings
@@ -115,4 +116,5 @@ Profile settings (scalar fields) go through `updateProfile`, which writes only `
 - **RTL:** use logical utilities (`ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`); flip directional icons with `rtl:-scale-x-100`; numbers/units that must stay LTR get `dir="ltr"`.
 - **Dark mode:** every surface has a `dark:` variant.
 - **Iframe:** the app runs inside Google Sites; avoid `100vh` layouts, keep popovers/modals `fixed` within the iframe, open external links with `target="_blank"`.
+- **Icon-only buttons** are wrapped in `<Tooltip label={t.tip…}>` and keep an `aria-label`; never use the native `title` attribute (slow, inconsistent, invisible on touch). The tooltip renders in a `document.body` portal so scroll containers and the header's backdrop blur can't clip or offset it.
 - **Modals** mount only while open (`{open && <Modal/>}`) so their state initializes fresh — no reset effects.

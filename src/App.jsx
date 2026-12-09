@@ -14,6 +14,7 @@ import { exportProfileToExcel, exportProfileToJSON } from './utils/exportExcel';
 import SignInScreen from './components/SignInScreen';
 import UserMenu from './components/UserMenu';
 import Tutorial from './components/Tutorial';
+import Tooltip from './components/Tooltip';
 import Dashboard from './components/Dashboard';
 import ScheduleTab from './components/ScheduleTab';
 import ProfileModal from './components/ProfileModal';
@@ -217,21 +218,25 @@ export default function App() {
 
             {activeProfile && (
               <>
-                <button
-                  onClick={() => { setEditingProfile(activeProfile); setProfileModalOpen(true); }}
-                  className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  title={t.editProfile}
-                >
-                  <Edit2 className="w-4 h-4" />
-                </button>
-                <div className="relative">
+                <Tooltip label={t.tipEditProfile}>
                   <button
-                    onClick={() => setExportMenuOpen((v) => !v)}
+                    onClick={() => { setEditingProfile(activeProfile); setProfileModalOpen(true); }}
                     className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-                    title={t.exportData}
+                    aria-label={t.editProfile}
                   >
-                    <Download className="w-4 h-4" />
+                    <Edit2 className="w-4 h-4" />
                   </button>
+                </Tooltip>
+                <div className="relative">
+                  <Tooltip label={t.tipExport}>
+                    <button
+                      onClick={() => setExportMenuOpen((v) => !v)}
+                      className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      aria-label={t.exportData}
+                    >
+                      <Download className="w-4 h-4" />
+                    </button>
+                  </Tooltip>
                   {exportMenuOpen && (
                     <div className="absolute end-0 mt-2 w-44 rounded-xl bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-700 py-1 z-40">
                       <button onClick={() => { exportProfileToExcel(activeProfile); setExportMenuOpen(false); }} className="w-full text-start px-3 py-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-700">
@@ -243,40 +248,49 @@ export default function App() {
                     </div>
                   )}
                 </div>
-                <button
-                  onClick={() => setDeleteModalOpen(true)}
-                  className="p-1.5 rounded-lg border border-red-200 dark:border-red-900 text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
-                  title={t.deleteProfile}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <Tooltip label={t.tipDeleteProfile}>
+                  <button
+                    onClick={() => setDeleteModalOpen(true)}
+                    className="p-1.5 rounded-lg border border-red-200 dark:border-red-900 text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                    aria-label={t.deleteProfile}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </Tooltip>
               </>
             )}
 
             {user && (
-              <button
-                onClick={() => setTutorialOpen(true)}
-                className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-                title={t.openTutorial}
-                aria-label={t.openTutorial}
-              >
-                <HelpCircle className="w-4 h-4" />
-              </button>
+              <Tooltip label={t.tipOpenTutorial}>
+                <button
+                  onClick={() => setTutorialOpen(true)}
+                  className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  aria-label={t.openTutorial}
+                >
+                  <HelpCircle className="w-4 h-4" />
+                </button>
+              </Tooltip>
             )}
 
-            <button
-              onClick={() => setLang((l) => (l === 'he' ? 'en' : 'he'))}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium"
-            >
-              <Globe className="w-3.5 h-3.5" /> {lang === 'he' ? 'EN' : 'עב'}
-            </button>
+            <Tooltip label={t.tipSwitchLang}>
+              <button
+                onClick={() => setLang((l) => (l === 'he' ? 'en' : 'he'))}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
+                aria-label={t.switchLanguage}
+              >
+                <Globe className="w-3.5 h-3.5" /> {lang === 'he' ? 'EN' : 'עב'}
+              </button>
+            </Tooltip>
 
-            <button
-              onClick={() => setDark((d) => !d)}
-              className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700"
-            >
-              {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-            </button>
+            <Tooltip label={dark ? t.tipLightMode : t.tipDarkMode}>
+              <button
+                onClick={() => setDark((d) => !d)}
+                className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                aria-label={dark ? t.tipLightMode : t.tipDarkMode}
+              >
+                {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+              </button>
+            </Tooltip>
 
             {user && <UserMenu user={user} t={t} onOpenTutorial={() => setTutorialOpen(true)} />}
           </div>
@@ -332,9 +346,11 @@ export default function App() {
                   >
                     <Icon className="w-4 h-4" /> {tab.label}
                     {tab.badge > 0 && (
-                      <span className={`min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center ${active ? 'bg-white text-red-600' : 'bg-red-600 text-white'}`} title={t.tasksDue}>
-                        {tab.badge}
-                      </span>
+                      <Tooltip label={t.tasksDue}>
+                        <span className={`min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center ${active ? 'bg-white text-red-600' : 'bg-red-600 text-white'}`}>
+                          {tab.badge}
+                        </span>
+                      </Tooltip>
                     )}
                   </button>
                 );
@@ -391,9 +407,11 @@ export default function App() {
       {toast && (
         <div role="alert" className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:end-4 sm:max-w-sm z-[60] flex items-start gap-3 rounded-xl bg-red-600 text-white shadow-lg p-3 text-sm">
           <span className="flex-1">{toast}</span>
-          <button onClick={() => setToast('')} className="p-0.5 rounded hover:bg-red-700" title={t.dismiss} aria-label={t.dismiss}>
-            <X className="w-4 h-4" />
-          </button>
+          <Tooltip label={t.dismiss}>
+            <button onClick={() => setToast('')} className="p-0.5 rounded hover:bg-red-700" aria-label={t.dismiss}>
+              <X className="w-4 h-4" />
+            </button>
+          </Tooltip>
         </div>
       )}
     </div>

@@ -1,17 +1,22 @@
 import React from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
+import Tooltip from './Tooltip';
 
 // Edit / delete icon buttons shown on each history entry.
 export default function RowActions({ onEdit, onDelete, t, children }) {
   return (
     <div className="flex items-center gap-1 shrink-0">
       {children}
-      <button type="button" onClick={onEdit} className="text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 p-1" title={t.edit} aria-label={t.edit}>
-        <Pencil className="w-4 h-4" />
-      </button>
-      <button type="button" onClick={onDelete} className="text-red-500 hover:text-red-700 p-1" title={t.deleteItem} aria-label={t.deleteItem}>
-        <Trash2 className="w-4 h-4" />
-      </button>
+      <Tooltip label={t.tipEdit}>
+        <button type="button" onClick={onEdit} className="text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 p-1" aria-label={t.edit}>
+          <Pencil className="w-4 h-4" />
+        </button>
+      </Tooltip>
+      <Tooltip label={t.tipDelete}>
+        <button type="button" onClick={onDelete} className="text-red-500 hover:text-red-700 p-1" aria-label={t.deleteItem}>
+          <Trash2 className="w-4 h-4" />
+        </button>
+      </Tooltip>
     </div>
   );
 }

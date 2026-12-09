@@ -4,6 +4,7 @@ import { BASE_SUBSTRATES, MAIN_SUBSTRATES } from '../config/catalogs';
 import { pickProfileFields } from '../services/firebase';
 import { calculateTankVolumes, hashPassword, getTodayISO } from '../utils/calculations';
 import InfoTip from './InfoTip';
+import Tooltip from './Tooltip';
 
 const EMPTY_PROFILE = {
   name: '',
@@ -76,9 +77,11 @@ export default function ProfileModal({ onClose, onSave, initialData, t, lang }) 
       <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3 mb-4">
           <h2 className="text-xl font-bold">{initialData ? t.editProfile : t.newProfile}</h2>
-          <button onClick={onClose} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
-            <X className="w-5 h-5" />
-          </button>
+          <Tooltip label={t.tipCloseNoSave}>
+            <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t.cancel}>
+              <X className="w-5 h-5" />
+            </button>
+          </Tooltip>
         </div>
 
         {error && <div className="mb-4 rounded-lg bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 p-3 text-sm">{error}</div>}

@@ -1,15 +1,20 @@
 import React, { useRef, useState } from 'react';
 import { Camera, ImageOff, X } from 'lucide-react';
 import usePhoto from '../hooks/usePhoto';
+import Tooltip from './Tooltip';
 import { compressImage } from '../utils/images';
 
 // Full-screen preview.
 function Lightbox({ src, alt, onClose, t }) {
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4" onClick={onClose} role="dialog" aria-modal="true">
-      <button type="button" onClick={onClose} className="absolute top-3 end-3 p-2 rounded-full bg-black/50 text-white hover:bg-black/70" aria-label={t.dismiss}>
-        <X className="w-5 h-5" />
-      </button>
+      <span className="absolute top-3 end-3">
+        <Tooltip label={t.dismiss}>
+          <button type="button" onClick={onClose} className="p-2 rounded-full bg-black/50 text-white hover:bg-black/70" aria-label={t.dismiss}>
+            <X className="w-5 h-5" />
+          </button>
+        </Tooltip>
+      </span>
       <img src={src} alt={alt} className="max-w-full max-h-full rounded-lg shadow-2xl object-contain" onClick={(e) => e.stopPropagation()} />
     </div>
   );
@@ -23,16 +28,20 @@ export function PhotoThumb({ photoId, alt, t, size = 'w-12 h-12' }) {
   if (loading) return <div className={`${size} rounded-lg bg-slate-200 dark:bg-slate-700 animate-pulse shrink-0`} />;
   if (error || !photo) {
     return (
-      <div className={`${size} rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-400 shrink-0`} title={t.photoLoadError}>
-        <ImageOff className="w-4 h-4" />
-      </div>
+      <Tooltip label={t.photoLoadError}>
+        <div className={`${size} rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-400 shrink-0`} aria-label={t.photoLoadError}>
+          <ImageOff className="w-4 h-4" />
+        </div>
+      </Tooltip>
     );
   }
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`${size} rounded-lg overflow-hidden shrink-0 ring-1 ring-slate-200 dark:ring-slate-700 hover:ring-teal-500`} title={t.viewPhoto}>
-        <img src={photo.dataUrl} alt={alt} className="w-full h-full object-cover" />
-      </button>
+      <Tooltip label={t.viewPhoto} className="shrink-0">
+        <button type="button" onClick={() => setOpen(true)} className={`${size} rounded-lg overflow-hidden shrink-0 ring-1 ring-slate-200 dark:ring-slate-700 hover:ring-teal-500`} aria-label={t.viewPhoto}>
+          <img src={photo.dataUrl} alt={alt} className="w-full h-full object-cover" />
+        </button>
+      </Tooltip>
       {open && <Lightbox src={photo.dataUrl} alt={alt} onClose={() => setOpen(false)} t={t} />}
     </>
   );

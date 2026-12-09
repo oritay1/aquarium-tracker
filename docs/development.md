@@ -25,7 +25,8 @@ npm run lint     # oxlint (react + oxc plugins)
 8. **Dates:** local `YYYY-MM-DD` helpers only.
 9. **Privacy:** never display/export `deletePasswordHash`; never hardcode the owner's email/UID (public repo).
 10. **Comments & docs** in English. Update `docs/` in the same commit (see [README.md](README.md#keeping-docs-current)).
-11. **Layering:** only `services/firebase.js` imports Firebase; `config/` and `utils/` never import components; non-component helpers live in `utils/` (oxlint `only-export-components`).
+11. **Icon buttons:** wrap every icon-only control in `<Tooltip label={t.tipX}>` with an `aria-label` on the control; add the `tip…` string in both languages. No native `title`.
+12. **Layering:** only `services/firebase.js` imports Firebase; `config/` and `utils/` never import components; non-component helpers live in `utils/` (oxlint `only-export-components`).
 
 ## Recipes
 

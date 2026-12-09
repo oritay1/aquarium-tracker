@@ -3,6 +3,7 @@
 Newest first. One entry per merged change; link decisions (`Dn`) where relevant.
 
 ## 2026-12-09
+- **Tooltips:** instant hover descriptions on every icon button (edit, delete, calendar, skip, power, header actions, dashboard edit controls, close buttons, ⓘ); clearer "skip" text.
 - **Tutorial language toggle** (He/En) inside the onboarding modal.
 - **Water-change tasks:** "Done" opens a dialog (date, %, notes) and records a real entry in Water Changes (D10).
 - **Date display:** `DD/MM/YYYY` everywhere in the UI (charts `DD/MM`); storage unchanged (D9).

@@ -55,7 +55,7 @@ Each section: what the user sees → where the code is → notable logic. Keep t
 - **Done**: in one transaction, reschedules (next = completion date + interval) or removes a one-time task, and records the completion. Idempotent per task per completion date; the button disables while saving and becomes "Done today".
   - Regular tasks → log entry (`✓ title`, `taskId`) in `maintenanceLogs`.
   - **Water-change tasks** (`category: 'WaterChange'`) → `WaterChangeDoneDialog` asks for date (default today, editable), percentage (default = last change), notes; liters are calculated; the change is added to `waterChanges` (with `taskId`) instead of the log, so the Water Changes tab and "last water change" update.
-- **Skip** (recurring only): advances from the current due date without logging.
+- **Skip** (recurring only, ⏭ icon): advances from the current due date without recording the task as done.
 - **Add to Google Calendar**: opens a pre-filled event (all-day, or 30-min timed event in the browser's time zone) with an `RRULE` for recurrence, in the signed-in Google account (`authuser`). Calendar notifications provide phone reminders. Not synced back — edits in the app don't update the calendar event.
 - Code: `ScheduleTab.jsx` (also `StatusChip`, `TaskDoneButton`), `WaterChangeDoneDialog.jsx`, `utils/schedule.js`.
 
@@ -71,5 +71,6 @@ Each section: what the user sees → where the code is → notable logic. Keep t
 ## Cross-cutting
 - Hebrew (RTL) / English (LTR) toggle; light/dark theme.
 - Dates are displayed as `DD/MM/YYYY` (charts: `DD/MM` ticks) via `formatDate`; stored as ISO. Native date inputs follow the browser/OS locale.
+- Every icon button shows an instant tooltip on hover/keyboard focus describing what it does (`Tooltip.jsx`, `t.tip…` strings).
 - Error toast on failed writes; forms keep their input on failure.
 - Real-time sync across devices; concurrent edits are merged safely by transactions.

@@ -5,6 +5,7 @@ import { calculateLightingMetrics, calculatePhotoperiodHours } from '../utils/ca
 import { newId, upsertById, removeById } from '../utils/lists';
 import RowActions, { FormButtons, EditingBadge } from './RowActions';
 import InfoTip from './InfoTip';
+import Tooltip from './Tooltip';
 
 const EMPTY_LIGHT = {
   name: '',
@@ -220,15 +221,16 @@ export default function LightingTab({ profile, onMutate, t, lang }) {
                 </div>
               </div>
               <RowActions onEdit={() => startEdit(l)} onDelete={() => handleDelete(l.id)} t={t}>
-                <button
-                  type="button"
-                  onClick={() => toggleActive(l.id)}
-                  className={`p-1 ${isActive ? 'text-emerald-600 hover:text-emerald-800 dark:text-emerald-400' : 'text-slate-400 hover:text-slate-600'}`}
-                  title={isActive ? t.turnOff : t.turnOn}
-                  aria-label={isActive ? t.turnOff : t.turnOn}
-                >
-                  <Power className="w-4 h-4" />
-                </button>
+                <Tooltip label={isActive ? t.turnOff : t.turnOn}>
+                  <button
+                    type="button"
+                    onClick={() => toggleActive(l.id)}
+                    className={`p-1 ${isActive ? 'text-emerald-600 hover:text-emerald-800 dark:text-emerald-400' : 'text-slate-400 hover:text-slate-600'}`}
+                    aria-label={isActive ? t.turnOff : t.turnOn}
+                  >
+                    <Power className="w-4 h-4" />
+                  </button>
+                </Tooltip>
               </RowActions>
             </div>
           );

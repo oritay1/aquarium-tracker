@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LogOut, HelpCircle } from 'lucide-react';
 import { signOutUser } from '../services/firebase';
+import Tooltip from './Tooltip';
 
 // Google profile picture (falls back to the first letter) with a small account menu.
 export function Avatar({ user, size = 'w-8 h-8' }) {
@@ -40,16 +41,17 @@ export default function UserMenu({ user, t, onOpenTutorial }) {
 
   return (
     <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex rounded-full ring-2 ring-transparent hover:ring-teal-500 focus:outline-none focus-visible:ring-teal-500"
-        title={user.displayName || user.email || ''}
-        aria-label={t.account}
-        aria-expanded={open}
-      >
-        <Avatar user={user} />
-      </button>
+      <Tooltip label={open ? '' : `${t.tipAccount}${user.displayName || user.email ? ` (${user.displayName || user.email})` : ''}`}>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="flex rounded-full ring-2 ring-transparent hover:ring-teal-500 focus:outline-none focus-visible:ring-teal-500"
+          aria-label={t.account}
+          aria-expanded={open}
+        >
+          <Avatar user={user} />
+        </button>
+      </Tooltip>
       {open && (
         <div className="absolute end-0 mt-2 w-64 rounded-xl bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-700 z-40 overflow-hidden">
           <div className="flex items-center gap-3 p-3 border-b border-slate-200 dark:border-slate-700">

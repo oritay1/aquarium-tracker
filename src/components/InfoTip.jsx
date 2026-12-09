@@ -3,6 +3,7 @@ import { Info } from 'lucide-react';
 import { INFO_TEXTS } from '../config/infoTexts';
 import { WATER_PARAMETERS } from '../config/catalogs';
 import { getParamRange } from '../utils/calculations';
+import Tooltip from './Tooltip';
 
 // Small "i" button that opens an explanation popover.
 // Use `topic` for a key in INFO_TEXTS, or `param` (a WATER_PARAMETERS key) for a water parameter;
@@ -54,15 +55,18 @@ export default function InfoTip({ topic, param, tankType = 'freshwater', lang, t
 
   return (
     <span ref={wrapRef} className="relative inline-flex align-middle">
-      <button
-        type="button"
-        onClick={toggle}
-        className="p-0.5 rounded-full text-slate-400 hover:text-teal-600 dark:text-slate-500 dark:hover:text-teal-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-        aria-label={`${t.moreInfo}: ${entry.title}`}
-        aria-expanded={open}
-      >
-        <Info className="w-3.5 h-3.5" />
-      </button>
+      {/* Tooltip is suppressed (empty label) while the popover itself is open. */}
+      <Tooltip label={open ? '' : t.tipMoreInfo}>
+        <button
+          type="button"
+          onClick={toggle}
+          className="p-0.5 rounded-full text-slate-400 hover:text-teal-600 dark:text-slate-500 dark:hover:text-teal-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+          aria-label={`${t.moreInfo}: ${entry.title}`}
+          aria-expanded={open}
+        >
+          <Info className="w-3.5 h-3.5" />
+        </button>
+      </Tooltip>
       {open && (
         <span
           role="dialog"

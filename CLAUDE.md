@@ -30,6 +30,6 @@ Pushing to `main` auto-deploys (GitHub Actions). Work on a branch; merge to `mai
 5. **Firebase access** only in `src/services/firebase.js`. No images or large blobs in profile documents (photos go to `photos/`). Per-user synced prefs go to `userSettings/{uid}`; `localStorage` only for per-device UI prefs.
 6. **Security & privacy:** access is enforced by Firestore rules in the Firebase Console (not in the repo). Never hardcode the owner's email/UID in code or docs (public repo). Never display or export `deletePasswordHash`.
 7. **i18n & RTL:** every UI string in both `he` and `en` (`src/config/i18n.js`); explanations in `infoTexts.js`; onboarding in `tutorial.js`. Use logical Tailwind utilities (`ps-`, `pe-`, `start-`, `end-`, `text-start`).
-8. **Dark mode** variants on every surface; **iframe/mobile**-friendly layouts (no fixed viewport assumptions).
+8. **Dark mode** variants on every surface; **iframe/mobile**-friendly layouts (no fixed viewport assumptions). Icon-only buttons are wrapped in `<Tooltip>` (with `aria-label`), never native `title`.
 9. **Code comments and technical docs in English.** User-facing replies to the owner are in Hebrew.
 10. **Docs are part of every change, in the same commit:** update the matching file(s) in `docs/` (features, data model, calculations, decisions, directory map), keep `src/config/tutorial.js` in sync with user-visible features, and append to `docs/changelog.md`.

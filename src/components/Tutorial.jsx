@@ -4,6 +4,7 @@ import {
   ChevronLeft, ChevronRight, X, Globe,
 } from 'lucide-react';
 import { TUTORIAL_STEPS } from '../config/tutorial';
+import Tooltip from './Tooltip';
 
 const ICONS = { Waves, Layers, LayoutDashboard, Activity, Droplets, Lightbulb, Fish, CalendarClock, Info, Settings2, HelpCircle };
 
@@ -48,18 +49,21 @@ export default function Tutorial({ lang, t, onClose, onToggleLang }) {
           <span className="text-xs font-medium text-slate-500">{t.tutorialStep.replace('{n}', index + 1).replace('{total}', steps.length)}</span>
           <div className="flex items-center gap-2">
             {/* Switches the whole app language; the tutorial keeps the current step. */}
-            <button
-              type="button"
-              onClick={onToggleLang}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
-              title={t.switchLanguage}
-              aria-label={t.switchLanguage}
-            >
-              <Globe className="w-3.5 h-3.5" /> {lang === 'he' ? 'English' : 'עברית'}
-            </button>
-            <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t.dismiss}>
-              <X className="w-5 h-5" />
-            </button>
+            <Tooltip label={t.tipSwitchLang}>
+              <button
+                type="button"
+                onClick={onToggleLang}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
+                aria-label={t.switchLanguage}
+              >
+                <Globe className="w-3.5 h-3.5" /> {lang === 'he' ? 'English' : 'עברית'}
+              </button>
+            </Tooltip>
+            <Tooltip label={t.tipCloseTutorial}>
+              <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t.dismiss}>
+                <X className="w-5 h-5" />
+              </button>
+            </Tooltip>
           </div>
         </div>
 

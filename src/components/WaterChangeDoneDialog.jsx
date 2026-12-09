@@ -3,6 +3,7 @@ import { Droplets, X } from 'lucide-react';
 import { estimateWaterChangeLiters, getTodayISO } from '../utils/calculations';
 import { buildTaskCompletion } from '../utils/schedule';
 import InfoTip from './InfoTip';
+import Tooltip from './Tooltip';
 
 // Asked when a "Water Change" task is marked done: records the actual change (date, %, notes)
 // in `waterChanges` and reschedules the task in one transaction. Mounted only while open.
@@ -41,9 +42,11 @@ export default function WaterChangeDoneDialog({ task, profile, onMutateMany, onC
           <h2 className="text-lg font-bold flex items-center gap-2">
             <Droplets className="w-5 h-5 text-sky-500" /> {t.completeWaterChangeTitle}
           </h2>
-          <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t.cancel}>
-            <X className="w-5 h-5" />
-          </button>
+          <Tooltip label={t.cancel}>
+            <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t.cancel}>
+              <X className="w-5 h-5" />
+            </button>
+          </Tooltip>
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400">{t.completeWaterChangeHint}</p>
 

@@ -6,6 +6,7 @@ import { newId, upsertById, removeById } from '../utils/lists';
 import { sortTasksByDue, taskStatus, googleCalendarUrl, intervalLabel, buildTaskCompletion, isDoneToday } from '../utils/schedule';
 import RowActions, { FormButtons, EditingBadge } from './RowActions';
 import InfoTip from './InfoTip';
+import Tooltip from './Tooltip';
 import WaterChangeDoneDialog from './WaterChangeDoneDialog';
 
 const EMPTY_TASK = { title: '', category: 'WaterChange', interval: '7', customInterval: '', dueDate: '', time: '', notes: '' };
@@ -51,15 +52,17 @@ export function TaskDoneButton({ task, profile, onMutateMany, t, lang, compact =
   const hint = isWaterChange ? t.taskDoneWaterChangeHint : t.taskDoneHint;
   return (
     <>
-      {compact ? (
-        <button type="button" onClick={handleClick} disabled={busy} className="p-1 rounded text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 shrink-0 disabled:opacity-40" title={hint} aria-label={t.taskDone}>
-          <Check className="w-4 h-4" />
-        </button>
-      ) : (
-        <button type="button" onClick={handleClick} disabled={busy} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 disabled:opacity-60" title={hint}>
-          <Check className="w-3.5 h-3.5" /> {busy ? t.saving : t.taskDone}
-        </button>
-      )}
+      <Tooltip label={hint}>
+        {compact ? (
+          <button type="button" onClick={handleClick} disabled={busy} className="p-1 rounded text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 shrink-0 disabled:opacity-40" aria-label={t.taskDone}>
+            <Check className="w-4 h-4" />
+          </button>
+        ) : (
+          <button type="button" onClick={handleClick} disabled={busy} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 disabled:opacity-60">
+            <Check className="w-3.5 h-3.5" /> {busy ? t.saving : t.taskDone}
+          </button>
+        )}
+      </Tooltip>
       {dialogOpen && (
         <WaterChangeDoneDialog task={task} profile={profile} onMutateMany={onMutateMany} onClose={() => setDialogOpen(false)} t={t} lang={lang} />
       )}
@@ -202,20 +205,23 @@ export default function ScheduleTab({ profile, onMutate, onMutateMany, t, lang, 
                 <RowActions onEdit={() => startEdit(task)} onDelete={() => handleDelete(task.id)} t={t}>
                   <TaskDoneButton task={task} profile={profile} onMutateMany={onMutateMany} t={t} lang={lang} />
                   {recurring && (
-                    <button type="button" onClick={() => onMutateMany(buildTaskCompletion(task, false))} className={`${iconBtn} text-slate-500 dark:text-slate-400`} title={t.taskSkip} aria-label={t.taskSkip}>
-                      <SkipForward className="w-4 h-4 rtl:-scale-x-100" />
-                    </button>
+                    <Tooltip label={t.taskSkip}>
+                      <button type="button" onClick={() => onMutateMany(buildTaskCompletion(task, false))} className={`${iconBtn} text-slate-500 dark:text-slate-400`} aria-label={t.taskSkip}>
+                        <SkipForward className="w-4 h-4 rtl:-scale-x-100" />
+                      </button>
+                    </Tooltip>
                   )}
-                  <a
-                    href={googleCalendarUrl(task, { profileName: profile.name, details: calendarDetails(task), email: userEmail })}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`${iconBtn} text-violet-600 dark:text-violet-400`}
-                    title={t.addToCalendar}
-                    aria-label={t.addToCalendar}
-                  >
-                    <CalendarPlus className="w-4 h-4" />
-                  </a>
+                  <Tooltip label={t.tipAddToCalendar}>
+                    <a
+                      href={googleCalendarUrl(task, { profileName: profile.name, details: calendarDetails(task), email: userEmail })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${iconBtn} text-violet-600 dark:text-violet-400`}
+                      aria-label={t.addToCalendar}
+                    >
+                      <CalendarPlus className="w-4 h-4" />
+                    </a>
+                  </Tooltip>
                 </RowActions>
               </div>
             );

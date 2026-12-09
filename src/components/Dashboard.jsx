@@ -8,6 +8,7 @@ import InfoTip from './InfoTip';
 import ParamChart from './ParamChart';
 import { StatusChip, TaskDoneButton } from './ScheduleTab';
 import { PhotoThumb } from './Photo';
+import Tooltip from './Tooltip';
 
 const SIZE_CLS = {
   small: 'col-span-1',
@@ -346,15 +347,21 @@ export default function Dashboard({ profile, t, lang, layout, onLayoutChange, on
               {renderWidget(id)}
               {editMode && (
                 <div className="absolute top-1.5 end-1.5 flex gap-1 z-10">
-                  <button type="button" onClick={() => move(id, -1)} disabled={visible.indexOf(id) === 0} className={ctrlBtn} title={t.moveEarlier} aria-label={t.moveEarlier}>
-                    <ArrowUp className="w-3.5 h-3.5" />
-                  </button>
-                  <button type="button" onClick={() => move(id, 1)} disabled={visible.indexOf(id) === visible.length - 1} className={ctrlBtn} title={t.moveLater} aria-label={t.moveLater}>
-                    <ArrowDown className="w-3.5 h-3.5" />
-                  </button>
-                  <button type="button" onClick={() => remove(id)} className={`${ctrlBtn} text-red-600`} title={t.removeWidget} aria-label={t.removeWidget}>
-                    <X className="w-3.5 h-3.5" />
-                  </button>
+                  <Tooltip label={t.moveEarlier}>
+                    <button type="button" onClick={() => move(id, -1)} disabled={visible.indexOf(id) === 0} className={ctrlBtn} aria-label={t.moveEarlier}>
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                  </Tooltip>
+                  <Tooltip label={t.moveLater}>
+                    <button type="button" onClick={() => move(id, 1)} disabled={visible.indexOf(id) === visible.length - 1} className={ctrlBtn} aria-label={t.moveLater}>
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                  </Tooltip>
+                  <Tooltip label={t.removeWidget}>
+                    <button type="button" onClick={() => remove(id)} className={`${ctrlBtn} text-red-600`} aria-label={t.removeWidget}>
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </Tooltip>
                 </div>
               )}
             </div>
