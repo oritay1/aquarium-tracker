@@ -102,14 +102,21 @@ export function intervalLabel(days, t) {
   return t.repeatEveryN.replace('{n}', n);
 }
 
+export function isDoneToday(task) {
+  return task.lastDone === getTodayISO();
+}
+
 // Builds the atomic update for "done" (reschedule + log entry) or "skip" (reschedule only).
+// Idempotent per day: a second "done" for the same task on the same day (double click, or from
+// another device/screen) changes nothing, because both mutators check the server copy.
 export function buildTaskCompletion(task, markDone) {
   const today = getTodayISO();
   const next = advanceTask(task, today, markDone);
   const mutators = {
-    // If the task was deleted on another device meanwhile, leave the list unchanged.
     maintenanceTasks: (list) => {
-      if (!list.some((x) => x.id === task.id)) return list;
+      const current = list.find((x) => x.id === task.id);
+      if (!current) return list; // deleted on another device meanwhile
+      if (markDone && current.lastDone === today) return list; // already done today
       return next ? upsertById(list, next) : removeById(list, task.id);
     },
   };
@@ -121,7 +128,8 @@ export function buildTaskCompletion(task, markDone) {
       notes: `✓ ${task.title}${task.notes ? ` – ${task.notes}` : ''}`,
       taskId: task.id,
     };
-    mutators.maintenanceLogs = (list) => sortByDateDesc([logEntry, ...list]);
+    mutators.maintenanceLogs = (list) =>
+      list.some((l) => l.taskId === task.id && l.date === today) ? list : sortByDateDesc([logEntry, ...list]);
   }
   return mutators;
 }

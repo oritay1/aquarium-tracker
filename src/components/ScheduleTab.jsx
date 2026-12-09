@@ -3,7 +3,7 @@ import { CalendarClock, Check, SkipForward, CalendarPlus } from 'lucide-react';
 import { LOG_CATEGORIES, TASK_INTERVAL_PRESETS } from '../config/catalogs';
 import { getTodayISO } from '../utils/calculations';
 import { newId, upsertById, removeById } from '../utils/lists';
-import { sortTasksByDue, taskStatus, googleCalendarUrl, intervalLabel, buildTaskCompletion } from '../utils/schedule';
+import { sortTasksByDue, taskStatus, googleCalendarUrl, intervalLabel, buildTaskCompletion, isDoneToday } from '../utils/schedule';
 import RowActions, { FormButtons, EditingBadge } from './RowActions';
 import InfoTip from './InfoTip';
 
@@ -22,6 +22,33 @@ export function StatusChip({ task, t }) {
     : s.days === 1 ? t.taskTomorrow
     : t.taskInDays.replace('{n}', s.days);
   return <span className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${cls}`}>{label}</span>;
+}
+
+// "Done" button: disabled while saving (prevents double clicks); shows a "done today" chip afterwards.
+export function TaskDoneButton({ task, onMutateMany, t, compact = false }) {
+  const [busy, setBusy] = useState(false);
+  if (isDoneToday(task)) {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-medium whitespace-nowrap">
+        <Check className="w-3.5 h-3.5" /> {t.taskDoneToday}
+      </span>
+    );
+  }
+  const handleClick = async () => {
+    if (busy) return;
+    setBusy(true);
+    await onMutateMany(buildTaskCompletion(task, true));
+    setBusy(false);
+  };
+  return compact ? (
+    <button type="button" onClick={handleClick} disabled={busy} className="p-1 rounded text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 shrink-0 disabled:opacity-40" title={t.taskDoneHint} aria-label={t.taskDone}>
+      <Check className="w-4 h-4" />
+    </button>
+  ) : (
+    <button type="button" onClick={handleClick} disabled={busy} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 disabled:opacity-60" title={t.taskDoneHint}>
+      <Check className="w-3.5 h-3.5" /> {busy ? t.saving : t.taskDone}
+    </button>
+  );
 }
 
 export default function ScheduleTab({ profile, onMutate, onMutateMany, t, lang, userEmail }) {
@@ -157,9 +184,7 @@ export default function ScheduleTab({ profile, onMutate, onMutateMany, t, lang, 
                   {task.notes && <div className="text-xs text-slate-500">{task.notes}</div>}
                 </div>
                 <RowActions onEdit={() => startEdit(task)} onDelete={() => handleDelete(task.id)} t={t}>
-                  <button type="button" onClick={() => onMutateMany(buildTaskCompletion(task, true))} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700" title={t.taskDoneHint}>
-                    <Check className="w-3.5 h-3.5" /> {t.taskDone}
-                  </button>
+                  <TaskDoneButton task={task} onMutateMany={onMutateMany} t={t} />
                   {recurring && (
                     <button type="button" onClick={() => onMutateMany(buildTaskCompletion(task, false))} className={`${iconBtn} text-slate-500 dark:text-slate-400`} title={t.taskSkip} aria-label={t.taskSkip}>
                       <SkipForward className="w-4 h-4 rtl:-scale-x-100" />

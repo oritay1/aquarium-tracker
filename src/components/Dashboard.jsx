@@ -3,10 +3,10 @@ import { Settings2, ArrowUp, ArrowDown, X, Plus, RotateCcw, Check, Leaf, Fish } 
 import { WATER_PARAMETERS } from '../config/catalogs';
 import { DASHBOARD_WIDGETS, DEFAULT_DASHBOARD, CHART_WIDGET_PREFIX, widgetSize, isKnownWidget } from '../config/dashboard';
 import { calculateTankVolumes, daysSince, calculateLightingMetrics, estimateCO2, getParamStatus, getISODateDaysAgo } from '../utils/calculations';
-import { sortTasksByDue, buildTaskCompletion } from '../utils/schedule';
+import { sortTasksByDue } from '../utils/schedule';
 import InfoTip from './InfoTip';
 import ParamChart from './ParamChart';
-import { StatusChip } from './ScheduleTab';
+import { StatusChip, TaskDoneButton } from './ScheduleTab';
 import { PhotoThumb } from './Photo';
 
 const SIZE_CLS = {
@@ -230,9 +230,7 @@ export default function Dashboard({ profile, t, lang, layout, onLayoutChange, on
                       <span className="font-medium truncate">{task.title}</span>
                       <StatusChip task={task} t={t} />
                     </div>
-                    <button type="button" onClick={() => onMutateMany(buildTaskCompletion(task, true))} className="p-1 rounded text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 shrink-0" title={t.taskDone} aria-label={t.taskDone}>
-                      <Check className="w-4 h-4" />
-                    </button>
+                    <TaskDoneButton task={task} onMutateMany={onMutateMany} t={t} compact />
                   </li>
                 ))}
               </ul>
