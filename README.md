@@ -1,16 +1,28 @@
-# React + Vite
+# Aquarium Maintenance Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A real-time, cloud-synced web application for tracking aquarium maintenance, water chemistry, water changes, lighting/PAR metrics, plants, livestock, and maintenance logs. Built for personal use and designed to run standalone or embedded inside **Google Sites**.
 
-Currently, two official plugins are available:
+**Live App:** [https://oritay1.github.io/aquarium-tracker/](https://oritay1.github.io/aquarium-tracker/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Key Features
+- **Multi-Profile Management:** Create, edit, and password-protect deletion of separate aquarium profiles (Freshwater / Saltwater, Low Tech / High Tech).
+- **Automatic Volume Calculations:** Computes gross and internal net volume from tank dimensions and glass thickness, plus an editable actual water volume.
+- **Water Chemistry & Charts:** Log water parameters (NH₃, NO₂, NO₃, pH, GH, KH, Cl₂, CO₂, Temp, TDS, PO₄, Fe, plus marine Salinity/Ca/Mg), automatic CO₂ estimation from pH/KH, color-coded dashboard status cards, and per-parameter trend charts with target range shading.
+- **Lighting & PAR Calculator:** Track multiple light fixtures (watts, lumens, dimming %, spectrum, Kelvin, UVA, IP rating, photoperiod) with automatic substrate PAR (µmol/m²/s), DLI, and lm/L calculations.
+- **Water Changes & Logbook:** Track water change percentages (auto-converted to liters), days since last change, and general maintenance events.
+- **Bilingual & Theme Support:** Instant toggle between Hebrew (RTL) and English (LTR), plus Light/Dark mode.
+- **Full Data Export:** Export an entire profile to a structured 7-sheet Excel workbook (`.xlsx`) or full `.json` backup.
+- **Real-Time Cross-Device Sync:** Powered by Firebase Firestore so changes made on mobile appear instantly on desktop.
 
-## React Compiler
+## Local Development
+```bash
+npm install
+npm run dev
+```
+Open `http://localhost:5173/aquarium-tracker/`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Deployment
+Pushing to the `main` branch triggers `.github/workflows/deploy.yml`, which builds the Vite app and publishes it automatically to GitHub Pages.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## AI Maintenance Context
+See [`CLAUDE.md`](./CLAUDE.md) for full architecture details, Firestore schema, calculation formulas, and development guidelines.
