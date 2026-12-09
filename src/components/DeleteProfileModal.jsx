@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { hashPassword } from '../utils/calculations';
 
-export default function DeleteProfileModal({ isOpen, onClose, profile, onConfirm, t }) {
+// Mounted only while open (see App.jsx), so the password field always starts empty.
+export default function DeleteProfileModal({ onClose, profile, onConfirm, t }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-
-  if (!isOpen || !profile) return null;
+  const [deleting, setDeleting] = useState(false);
 
   const handleConfirm = async (e) => {
     e.preventDefault();
@@ -15,10 +15,15 @@ export default function DeleteProfileModal({ isOpen, onClose, profile, onConfirm
       setError(t.wrongPassword);
       return;
     }
-    setPassword('');
-    setError('');
-    onConfirm(profile.id);
-    onClose();
+    setDeleting(true);
+    try {
+      await onConfirm(profile.id);
+      onClose();
+    } catch (err) {
+      console.error('Failed to delete profile:', err);
+      setError(t.deleteError);
+      setDeleting(false);
+    }
   };
 
   return (
@@ -43,7 +48,7 @@ export default function DeleteProfileModal({ isOpen, onClose, profile, onConfirm
             <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm">
               {t.cancel}
             </button>
-            <button type="submit" className="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700">
+            <button type="submit" disabled={deleting} className="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 disabled:opacity-60">
               {t.confirmDelete}
             </button>
           </div>

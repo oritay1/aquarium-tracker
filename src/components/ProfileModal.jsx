@@ -1,83 +1,70 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { BASE_SUBSTRATES, MAIN_SUBSTRATES } from '../config/catalogs';
+import { pickProfileFields } from '../services/firebase';
 import { calculateTankVolumes, hashPassword, getTodayISO } from '../utils/calculations';
 
-export default function ProfileModal({ isOpen, onClose, onSave, initialData, t }) {
-  const [form, setForm] = useState({
-    name: '',
-    type: 'freshwater',
-    techLevel: 'lowTech',
-    setupDate: getTodayISO(),
-    length: '',
-    width: '',
-    height: '',
-    glassThickness: '8',
-    actualVolume: '',
-    baseSubstrate: 'None',
-    baseSubstrateCustom: '',
-    baseSubstrateAmount: '',
-    mainSubstrate: 'ADA Aqua Soil Amazonia Ver.2',
-    mainSubstrateCustom: '',
-    mainSubstrateAmount: '',
-    isFertilized: true,
-    filterModel: '',
-    waterSource: '',
-    deletePassword: '',
+const EMPTY_PROFILE = {
+  name: '',
+  type: 'freshwater',
+  techLevel: 'lowTech',
+  setupDate: '',
+  length: '',
+  width: '',
+  height: '',
+  glassThickness: '8',
+  actualVolume: '',
+  baseSubstrate: 'None',
+  baseSubstrateCustom: '',
+  baseSubstrateAmount: '',
+  mainSubstrate: 'ADA Aqua Soil Amazonia Ver.2',
+  mainSubstrateCustom: '',
+  mainSubstrateAmount: '',
+  isFertilized: true,
+  filterModel: '',
+  waterSource: '',
+};
+
+// Mounted only while open (see App.jsx), so initial state is derived once from initialData.
+export default function ProfileModal({ onClose, onSave, initialData, t }) {
+  const [form, setForm] = useState(() => {
+    if (initialData) {
+      // Copy only editable settings; never carry history arrays, id or the stored hash into the form.
+      const { deletePasswordHash: _hash, ...settings } = pickProfileFields(initialData);
+      return { ...EMPTY_PROFILE, ...settings, deletePassword: '' };
+    }
+    return { ...EMPTY_PROFILE, setupDate: getTodayISO(), deletePassword: '' };
   });
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (initialData) {
-      setForm({ ...initialData, deletePassword: '' });
-    } else {
-      setForm({
-        name: '',
-        type: 'freshwater',
-        techLevel: 'lowTech',
-        setupDate: getTodayISO(),
-        length: '',
-        width: '',
-        height: '',
-        glassThickness: '8',
-        actualVolume: '',
-        baseSubstrate: 'None',
-        baseSubstrateCustom: '',
-        baseSubstrateAmount: '',
-        mainSubstrate: 'ADA Aqua Soil Amazonia Ver.2',
-        mainSubstrateCustom: '',
-        mainSubstrateAmount: '',
-        isFertilized: true,
-        filterModel: '',
-        waterSource: '',
-        deletePassword: '',
-      });
-    }
-    setError('');
-  }, [initialData, isOpen]);
-
-  if (!isOpen) return null;
+  const [saving, setSaving] = useState(false);
 
   const vols = calculateTankVolumes(form.length, form.width, form.height, form.glassThickness);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim()) return setError('Name is required / נדרש שם פרופיל');
-    if (!initialData && !form.deletePassword.trim()) {
-      return setError('Deletion password is required / נדרשת סיסמת מחיקה');
-    }
+    if (!form.name.trim()) return setError(t.nameRequired);
+    if (!initialData && !form.deletePassword.trim()) return setError(t.passwordRequired);
 
-    const payload = { ...form };
-    if (form.deletePassword.trim()) {
-      payload.deletePasswordHash = await hashPassword(form.deletePassword.trim());
+    const { deletePassword, ...settings } = form;
+    const payload = { ...settings };
+    // Only send a hash when a new password was typed; otherwise the stored hash is left untouched.
+    if (deletePassword.trim()) {
+      payload.deletePasswordHash = await hashPassword(deletePassword.trim());
     }
-    delete payload.deletePassword;
     if (!payload.actualVolume && vols.net > 0) {
       payload.actualVolume = Math.round(vols.net * 0.85);
     }
 
-    onSave(payload);
-    onClose();
+    setSaving(true);
+    setError('');
+    try {
+      await onSave(payload);
+      onClose();
+    } catch (err) {
+      console.error('Failed to save profile:', err);
+      setError(t.saveError);
+      setSaving(false);
+    }
   };
 
   const inputCls =
@@ -197,7 +184,7 @@ export default function ProfileModal({ isOpen, onClose, onSave, initialData, t }
             </div>
             <div>
               <label className="block text-xs font-medium mb-1">{t.waterSource}</label>
-              <input className={inputCls} placeholder="Tap / RO" value={form.waterSource} onChange={(e) => setForm({ ...form, waterSource: e.target.value })} />
+              <input className={inputCls} placeholder={t.waterSourcePlaceholder} value={form.waterSource} onChange={(e) => setForm({ ...form, waterSource: e.target.value })} />
             </div>
           </div>
 
@@ -208,7 +195,7 @@ export default function ProfileModal({ isOpen, onClose, onSave, initialData, t }
             <input
               type="password"
               className={inputCls}
-              placeholder={initialData ? '(Leave blank to keep current)' : ''}
+              placeholder={initialData ? t.keepPasswordHint : ''}
               value={form.deletePassword}
               onChange={(e) => setForm({ ...form, deletePassword: e.target.value })}
             />
@@ -218,8 +205,8 @@ export default function ProfileModal({ isOpen, onClose, onSave, initialData, t }
             <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
               {t.cancel}
             </button>
-            <button type="submit" className="px-5 py-2 rounded-lg bg-teal-600 text-white text-sm font-medium hover:bg-teal-700">
-              {t.save}
+            <button type="submit" disabled={saving} className="px-5 py-2 rounded-lg bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 disabled:opacity-60">
+              {saving ? t.saving : t.save}
             </button>
           </div>
         </form>

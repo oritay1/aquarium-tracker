@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx';
-import { calculateTankVolumes, calculateLightingMetrics } from './calculations';
+import { calculateTankVolumes, calculateLightingMetrics, getTodayISO } from './calculations';
 
 export function exportProfileToExcel(profile) {
   const wb = XLSX.utils.book_new();
@@ -30,6 +30,7 @@ export function exportProfileToExcel(profile) {
 
   const lightRows = (profile.lights || []).map((l) => ({
     Name: l.name,
+    Active: l.active === false ? 'No' : 'Yes',
     Quantity: l.quantity || 1,
     Watts: l.watts || '',
     Lumens: l.lumens || '',
@@ -38,6 +39,7 @@ export function exportProfileToExcel(profile) {
     Kelvin: l.kelvin || '',
     HasUVA: l.hasUva ? 'Yes' : 'No',
     Mounting: l.mounting || '',
+    HeightAboveWaterCm: l.heightAboveWater || '',
     IPRating: l.ipRating || '',
     Schedule: l.startTime && l.endTime ? `${l.startTime} - ${l.endTime}` : '',
     LifespanHours: l.lifespanHours || '',
@@ -96,17 +98,18 @@ export function exportProfileToExcel(profile) {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(logRows.length ? logRows : [{ Info: 'No logs' }]), 'Maintenance Log');
 
   const safeName = (profile.name || 'aquarium').replace(/[^a-zA-Z0-9א-ת_-]/g, '_');
-  XLSX.writeFile(wb, `${safeName}_export_${new Date().toISOString().split('T')[0]}.xlsx`);
+  XLSX.writeFile(wb, `${safeName}_export_${getTodayISO()}.xlsx`);
 }
 
 export function exportProfileToJSON(profile) {
-  const { deletePasswordHash, ...safeProfile } = profile;
+  // Never export the deletion password hash.
+  const { deletePasswordHash: _omit, ...safeProfile } = profile;
   const blob = new Blob([JSON.stringify(safeProfile, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   const safeName = (profile.name || 'aquarium').replace(/[^a-zA-Z0-9א-ת_-]/g, '_');
   a.href = url;
-  a.download = `${safeName}_backup_${new Date().toISOString().split('T')[0]}.json`;
+  a.download = `${safeName}_backup_${getTodayISO()}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

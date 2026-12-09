@@ -1,46 +1,78 @@
-import React, { useState } from 'react';
-import { Trash2, PlusCircle } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { PlusCircle } from 'lucide-react';
 import { WATER_PARAMETERS } from '../config/catalogs';
-import { estimateCO2, getTodayISO } from '../utils/calculations';
+import { estimateCO2, getTodayISO, getParamStatus } from '../utils/calculations';
+import { newId, sortByDateDesc, upsertById, removeById } from '../utils/lists';
+import RowActions, { FormButtons, EditingBadge } from './RowActions';
 
-export default function WaterTestsTab({ profile, onUpdate, t, lang }) {
-  const params = WATER_PARAMETERS.filter((p) => p.types.includes(profile.type || 'freshwater'));
+const STATUS_TEXT_CLS = {
+  warn: 'text-amber-600 dark:text-amber-400 font-semibold',
+  danger: 'text-red-600 dark:text-red-400 font-bold',
+};
+
+export default function WaterTestsTab({ profile, onMutate, t, lang }) {
+  const tankType = profile.type || 'freshwater';
+  const params = WATER_PARAMETERS.filter((p) => p.types.includes(tankType));
   const [date, setDate] = useState(getTodayISO());
   const [values, setValues] = useState({});
   const [notes, setNotes] = useState('');
+  const [editing, setEditing] = useState(null); // the original entry being edited, or null
+  const formRef = useRef(null);
 
   const co2Est = estimateCO2(values.ph, values.kh);
 
-  const handleAdd = (e) => {
+  const resetForm = () => {
+    setValues({});
+    setNotes('');
+    setDate(getTodayISO());
+    setEditing(null);
+  };
+
+  const startEdit = (row) => {
+    const v = {};
+    params.forEach((p) => {
+      if (row[p.key] !== undefined) v[p.key] = String(row[p.key]);
+    });
+    setValues(v);
+    setDate(row.date);
+    setNotes(row.notes || '');
+    setEditing(row);
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const entry = { id: `wt_${Date.now()}`, date, notes: notes.trim() };
+    // When editing, start from the original entry so values of parameters not shown
+    // for the current tank type (e.g. after a type change) are preserved.
+    const entry = editing ? { ...editing, date, notes: notes.trim() } : { id: newId('wt'), date, notes: notes.trim() };
     let hasValue = false;
     params.forEach((p) => {
       if (values[p.key] !== undefined && values[p.key] !== '') {
         entry[p.key] = Number(values[p.key]);
         hasValue = true;
+      } else {
+        delete entry[p.key];
       }
     });
     if (!hasValue) return;
-    const updated = [entry, ...(profile.waterTests || [])].sort((a, b) => b.date.localeCompare(a.date));
-    onUpdate({ waterTests: updated });
-    setValues({});
-    setNotes('');
-    setDate(getTodayISO());
+    const ok = await onMutate('waterTests', (list) => sortByDateDesc(upsertById(list, entry)));
+    if (ok) resetForm();
   };
 
-  const handleDelete = (id) => {
-    onUpdate({ waterTests: (profile.waterTests || []).filter((x) => x.id !== id) });
+  const handleDelete = async (id) => {
+    const ok = await onMutate('waterTests', (list) => removeById(list, id));
+    if (ok && editing?.id === id) resetForm();
   };
 
   const inputCls = 'w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-sm';
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleAdd} className="rounded-2xl bg-white dark:bg-slate-800 p-5 shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+      <form ref={formRef} onSubmit={handleSubmit} className={`rounded-2xl bg-white dark:bg-slate-800 p-5 shadow-sm border space-y-4 scroll-mt-20 ${editing ? 'border-amber-400 dark:border-amber-600' : 'border-slate-200 dark:border-slate-700'}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-bold text-base flex items-center gap-2">
             <PlusCircle className="w-5 h-5 text-teal-600" /> {t.addWaterTest}
+            {editing && <EditingBadge t={t} />}
           </h3>
           <div className="flex items-center gap-2">
             <label className="text-xs font-medium">{t.date}:</label>
@@ -74,9 +106,7 @@ export default function WaterTestsTab({ profile, onUpdate, t, lang }) {
 
         <div className="flex flex-col sm:flex-row gap-3">
           <input className={inputCls} placeholder={t.notes} value={notes} onChange={(e) => setNotes(e.target.value)} />
-          <button type="submit" className="px-6 py-2 rounded-lg bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 shrink-0">
-            {t.save}
-          </button>
+          <FormButtons editing={!!editing} onCancel={resetForm} t={t} addLabel={t.save} colorCls="bg-teal-600 hover:bg-teal-700" />
         </div>
       </form>
 
@@ -92,16 +122,16 @@ export default function WaterTestsTab({ profile, onUpdate, t, lang }) {
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
             {(profile.waterTests || []).map((row) => (
-              <tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/40">
+              <tr key={row.id} className={editing?.id === row.id ? 'bg-amber-50 dark:bg-amber-900/20' : 'hover:bg-slate-50 dark:hover:bg-slate-700/40'}>
                 <td className="p-3 font-medium whitespace-nowrap">{row.date}</td>
                 {params.map((p) => (
-                  <td key={p.key} className="p-3">{row[p.key] !== undefined ? row[p.key] : '—'}</td>
+                  <td key={p.key} className={`p-3 ${STATUS_TEXT_CLS[getParamStatus(p, row[p.key], tankType)] || ''}`}>
+                    {row[p.key] !== undefined ? row[p.key] : '—'}
+                  </td>
                 ))}
                 <td className="p-3 text-xs text-slate-500 dark:text-slate-400">{row.notes}</td>
                 <td className="p-3">
-                  <button onClick={() => handleDelete(row.id)} className="text-red-500 hover:text-red-700 p-1">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <RowActions onEdit={() => startEdit(row)} onDelete={() => handleDelete(row.id)} t={t} />
                 </td>
               </tr>
             ))}

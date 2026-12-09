@@ -28,11 +28,13 @@ src/
 │   ├── catalogs.js                # Static app catalogs: substrates, light spectra, mounting types, IP ratings, water parameters
 │   └── i18n.js                    # Bilingual dictionary: Hebrew (he, RTL) and English (en, LTR)
 ├── services/
-│   └── firebase.js                # Firestore initialization and CRUD (subscribeToProfiles, createProfile, updateProfile, deleteProfile)
+│   └── firebase.js                # Firestore init + CRUD (subscribeToProfiles, createProfile, updateProfile, mutateProfileList, deleteProfile)
 ├── utils/
-│   ├── calculations.js            # Volume (gross/net), tank age, CO2 estimate, PAR/DLI model, SHA-256 hashing
+│   ├── calculations.js            # Volume, tank age, local dates, CO2 estimate, PAR/DLI model, param ranges/status, SHA-256 hashing
+│   ├── lists.js                   # Pure array helpers for history lists (newId, upsertById, removeById, sortByDateDesc)
 │   └── exportExcel.js             # 7-sheet .xlsx generator + sanitized .json export
 └── components/
+    ├── RowActions.jsx             # Shared edit/delete row buttons + add/update form buttons
     ├── ProfileModal.jsx           # Create/Edit aquarium profile (dimensions, glass thickness, substrates, equipment, delete password)
     ├── DeleteProfileModal.jsx     # Warning dialog + SHA-256 password verification before deleting a profile
     ├── WaterTestsTab.jsx          # Log water parameters (date defaults to today), live CO2 estimator, test history table
@@ -84,10 +86,18 @@ src/
      }
      ```
 
+3. **Write Rules (prevent lost data across devices):**
+   - History arrays (`waterTests`, `waterChanges`, `maintenanceLogs`, `lights`, `plants`, `livestock`) are modified ONLY via `mutateProfileList(profileId, field, mutator)`, which runs a Firestore transaction on the server copy. In components, call the `onMutate(field, mutator)` prop (resolves `true`/`false`; reset forms only on `true`).
+   - `updateProfile` / `createProfile` write only the scalar settings listed in `PROFILE_FIELDS` (`firebase.js`); never pass arrays through them.
+   - Stored category values (`PLANT_PLACEMENTS`, `LIVESTOCK_CATEGORIES`, `LOG_CATEGORIES`, light `spectrum`/`mounting` ids) are persisted English keys — never rename them; translate via `i18n.js` maps only.
+   - New fields must be optional: existing documents may lack them (e.g. lights without `active` are treated as on).
+
 ---
 
 ## Core Calculations & Domain Rules (`src/utils/calculations.js`)
 - **Net Volume:** `((L - 2t) * (W - 2t) * (H - t)) / 1000` where `t = glassThickness / 10` (cm).
+- **Dates:** Calendar dates are local `YYYY-MM-DD` strings. Use `getTodayISO()` / `toLocalISODate()` / `parseLocalDate()`; never `toISOString().split('T')[0]` (UTC shifts the day in Israel after midnight).
+- **Parameter Status:** `getParamStatus(param, value, tankType)` → `ok` / `warn` (outside `min`–`max`) / `danger` (beyond `warnMin`/`warnMax`). Per-tank-type ranges come from `overrides` in `WATER_PARAMETERS`, resolved by `getParamRange()`.
 - **CO₂ Estimate:** `3 * KH * 10^(7 - pH)` (displays an active-soil caveat when `profile.isFertilized === true`).
 - **Substrate PAR & DLI:**
   - **Strict Guard:** Must return `{ valid: false }` if tank dimensions are missing OR if any active light lacks `lumens` or `spectrum`. Never fabricate estimates with missing inputs.

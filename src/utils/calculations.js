@@ -20,13 +20,35 @@ export function calculateTankVolumes(lengthCm, widthCm, heightCm, glassThickness
   };
 }
 
+// Parse a "YYYY-MM-DD" string as a LOCAL calendar date (new Date("YYYY-MM-DD") parses as UTC).
+export function parseLocalDate(dateStr) {
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(y, m - 1, d);
+}
+
+// Format a Date as a LOCAL "YYYY-MM-DD" string (toISOString() would shift to UTC).
+export function toLocalISODate(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getISODateDaysAgo(days) {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return toLocalISODate(d);
+}
+
 export function daysSince(dateStr) {
   if (!dateStr) return null;
-  const start = new Date(dateStr);
+  const start = parseLocalDate(dateStr);
+  if (!start) return null;
   const now = new Date();
-  start.setHours(0, 0, 0, 0);
   now.setHours(0, 0, 0, 0);
-  return Math.max(0, Math.floor((now - start) / (1000 * 60 * 60 * 24)));
+  // Math.round (not floor) so a 23h/25h DST day still counts as one full day.
+  return Math.max(0, Math.round((now - start) / (1000 * 60 * 60 * 24)));
 }
 
 export function estimateCO2(ph, kh) {
@@ -136,5 +158,26 @@ export async function hashPassword(password) {
 }
 
 export function getTodayISO() {
-  return new Date().toISOString().split('T')[0];
+  return toLocalISODate(new Date());
+}
+
+// Resolve the target range for a water parameter, applying tank-type overrides (e.g. saltwater pH/KH).
+export function getParamRange(param, tankType = 'freshwater') {
+  const override = param.overrides?.[tankType] || {};
+  return {
+    min: override.min ?? param.min,
+    max: override.max ?? param.max,
+    warnMin: override.warnMin ?? param.warnMin,
+    warnMax: override.warnMax ?? param.warnMax,
+  };
+}
+
+// Classify a measured value: 'ok' (inside target), 'warn' (outside target), 'danger' (beyond warn limits).
+export function getParamStatus(param, value, tankType = 'freshwater') {
+  const v = Number(value);
+  if (value === undefined || value === null || value === '' || Number.isNaN(v)) return null;
+  const r = getParamRange(param, tankType);
+  if ((r.warnMax !== undefined && v > r.warnMax) || (r.warnMin !== undefined && v < r.warnMin)) return 'danger';
+  if (v > r.max || v < r.min) return 'warn';
+  return 'ok';
 }
