@@ -29,10 +29,11 @@ export default function LightingTab({ profile, onMutate, t, lang }) {
 
   const metrics = calculateLightingMetrics(profile);
 
-  // Keep spectrum/mounting/schedule from the last entry when adding several similar fixtures.
+  // Keep spectrum/mounting/IP/schedule from the last entry when adding several similar fixtures,
+  // but reset fixture-specific values (UVA flag, quantity, dimming) so they don't leak into the next light.
   const resetForm = () => {
     if (editing) setForm(EMPTY_LIGHT);
-    else setForm((f) => ({ ...f, name: '', watts: '', lumens: '', kelvin: '', lifespanHours: '' }));
+    else setForm((f) => ({ ...f, name: '', quantity: 1, watts: '', lumens: '', dimming: 100, kelvin: '', hasUva: false, heightAboveWater: '', lifespanHours: '' }));
     setEditing(null);
   };
 
