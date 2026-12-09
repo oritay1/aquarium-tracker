@@ -239,7 +239,7 @@ export default function App() {
                   </Tooltip>
                   {exportMenuOpen && (
                     <div className="absolute end-0 mt-2 w-44 rounded-xl bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-700 py-1 z-40">
-                      <button onClick={() => { exportProfileToExcel(activeProfile); setExportMenuOpen(false); }} className="w-full text-start px-3 py-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-700">
+                      <button onClick={() => { setExportMenuOpen(false); exportProfileToExcel(activeProfile).catch(err => { console.error(err); setToast(t.exportError); }); }} className="w-full text-start px-3 py-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-700">
                         {t.exportExcel}
                       </button>
                       <button onClick={() => { exportProfileToJSON(activeProfile); setExportMenuOpen(false); }} className="w-full text-start px-3 py-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-700">

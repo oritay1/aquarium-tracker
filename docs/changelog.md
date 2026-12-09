@@ -3,6 +3,8 @@
 Newest first. One entry per merged change; link decisions (`Dn`) where relevant.
 
 ## 2026-12-09
+- **Dependencies:** `firebase` 13.5.0 (fixes `@grpc/grpc-js` advisory); `xlsx` moved to SheetJS 0.20.3 from the official CDN tarball (npm copy is abandoned and vulnerable) (D11). `npm audit --omit=dev` is clean.
+- **Bundle:** SheetJS is lazy-loaded on Excel export (own chunk, ~490 kB); initial JS 1,655 → 1,382 kB. Export failures show a toast.
 - **Tooltips:** instant hover descriptions on every icon button (edit, delete, calendar, skip, power, header actions, dashboard edit controls, close buttons, ⓘ); clearer "skip" text.
 - **Tutorial language toggle** (He/En) inside the onboarding modal.
 - **Water-change tasks:** "Done" opens a dialog (date, %, notes) and records a real entry in Water Changes (D10).

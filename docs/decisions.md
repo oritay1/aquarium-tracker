@@ -52,3 +52,8 @@ Short records of choices that are not obvious from the code. Add a new entry (ne
 **Decision:** Completing a `WaterChange` task opens a dialog and writes a `waterChanges` entry (not a log entry), atomically with rescheduling.
 **Why:** A log line can't say how much water was changed, and the Water Changes tab / "last water change" card stayed stale.
 **Alternatives:** Navigate to the Water Changes tab (two steps, easy to forget rescheduling); log + water change (duplicate history).
+
+## D11 — SheetJS from its CDN tarball, loaded lazily (2026-12-09)
+- **Context:** the `xlsx` package on npm stopped at 0.18.5 and has unfixed high advisories (prototype pollution, ReDoS). SheetJS publishes fixed versions only at `cdn.sheetjs.com`.
+- **Decision:** `package.json` pins `"xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"`. `exportProfileToExcel` is `async` and does `await import('xlsx')`, so the library is a separate chunk downloaded only when exporting.
+- **Consequences:** `npm outdated` won't report new SheetJS versions — check https://cdn.sheetjs.com/ and update the URL manually. `npm ci` needs access to that CDN. In Node (tests), call `XLSX.set_fs(fs)` before `writeFile`.

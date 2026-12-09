@@ -1,7 +1,8 @@
-import * as XLSX from 'xlsx';
 import { calculateTankVolumes, calculateLightingMetrics, getTodayISO } from './calculations';
 
-export function exportProfileToExcel(profile) {
+// SheetJS is ~400 kB, so it is loaded on demand (separate chunk) only when exporting.
+export async function exportProfileToExcel(profile) {
+  const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
   const vols = calculateTankVolumes(profile.length, profile.width, profile.height, profile.glassThickness);
   const lightMetrics = calculateLightingMetrics(profile);

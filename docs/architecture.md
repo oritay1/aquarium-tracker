@@ -8,7 +8,7 @@
 | Auth | Firebase Authentication — Google provider, popup flow |
 | Data | Cloud Firestore (Spark/free plan), real-time via `onSnapshot` |
 | Charts | `recharts` |
-| Export | `xlsx` (SheetJS) for Excel, native Blob for JSON |
+| Export | `xlsx` (SheetJS 0.20.x from `cdn.sheetjs.com`, lazy-loaded via `import('xlsx')`) for Excel, native Blob for JSON |
 | Icons | `lucide-react` |
 | Hosting | GitHub Pages (static), embedded in Google Sites via `<iframe>` |
 | CI/CD | `.github/workflows/deploy.yml` — build + deploy on push to `main` |
