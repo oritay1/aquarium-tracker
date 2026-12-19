@@ -31,6 +31,8 @@ src/
 ├── index.css                # Tailwind entry + dark variant
 ├── App.jsx                  # Root: auth gate, header, tabs, subscriptions, write helpers, modals, toast
 ├── config/                  # Static data only (no React)
+│   ├── products.js          # My Products: category/status keys, chart colors, suggested fields, PRODUCT_LIMITS
+│   ├── aiPrompt.js          # Fixed AI prompt (he/en) for product JSON import
 │   ├── catalogs.js          # Substrates, light spectra/mounting, IP ratings, WATER_PARAMETERS (+ per-type overrides), stored category keys, task interval presets
 │   ├── dashboard.js         # Dashboard widget catalog, sizes, default layout
 │   ├── i18n.js              # UI strings: TRANSLATIONS.he / TRANSLATIONS.en
@@ -46,8 +48,10 @@ src/
 │   ├── schedule.js          # Task status, advance/complete, Google Calendar URL, labels
 │   ├── images.js            # compressImage (canvas → JPEG data URL)
 │   ├── photos.js            # commitPhotoDraft / withPhotoId (upload-then-save flow)
+│   ├── products.js          # Spending summary, net cost, sorting, compactProduct, builders for "Add to My Products"
+│   ├── productImport.js     # Hardened parser/sanitizer for pasted product JSON (AI import)
 │   ├── push.js              # Notification capability checks (iframe, iOS install, permission), time zone
-│   └── exportExcel.js       # 8-sheet .xlsx + sanitized .json export
+│   └── exportExcel.js       # 9-sheet .xlsx + sanitized .json export
 └── components/
     ├── SignInScreen.jsx     # Google sign-in (popup) + "open in new tab" when framed
     ├── UserMenu.jsx         # Avatar (Google photo) + menu: guide, sign out
@@ -67,6 +71,11 @@ src/
     ├── InhabitantsTab.jsx
     ├── ScheduleTab.jsx      # Also exports StatusChip, TaskDoneButton (used by Dashboard)
     ├── WaterChangeDoneDialog.jsx # Completion form for water-change tasks
+    ├── ProductsTab.jsx      # My Products: summary, filters, grouped list
+    ├── ProductForm.jsx      # Add/edit product (custom fields, photo)
+    ├── ProductCharts.jsx    # Spending per category / per month
+    ├── AiImportDialog.jsx   # Copy prompt → paste AI JSON → review (animated steps)
+    ├── AddToProductsButton.jsx # Package button on lights/plants/livestock
     ├── PushSetup.jsx        # Per-device phone-notification switch (top of Schedule tab)
     └── LogbookTab.jsx
 ```

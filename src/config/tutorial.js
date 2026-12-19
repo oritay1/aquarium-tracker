@@ -17,7 +17,7 @@ export const TUTORIAL_STEPS = {
       title: 'פרופילים: אקווריום לכל פרופיל',
       body: 'כל אקווריום הוא פרופיל נפרד עם מידות, מצע, ציוד וסוג (מים מתוקים או מלוחים). בוחרים פרופיל מהרשימה בראש המסך.',
       bullets: [
-        '"פרופיל חדש" יוצר אקווריום נוסף, והעיפרון עורך את הנוכחי.',
+        '"הוסף אקווריום" יוצר אקווריום נוסף, והעיפרון עורך את הנוכחי.',
         'הנפח מחושב אוטומטית מהמידות ומעובי הזכוכית.',
         'כפתור ההורדה מייצא את כל הנתונים לאקסל או לגיבוי JSON.',
         'מחיקת פרופיל דורשת את סיסמת המחיקה שהגדרת.',
@@ -49,7 +49,7 @@ export const TUTORIAL_STEPS = {
       icon: 'Droplets',
       title: 'החלפות מים ויומן תחזוקה',
       body: 'רושמים כל החלפת מים באחוזים, והאפליקציה מחשבת את הליטרים לפי נפח המיכל. ביומן התחזוקה מתעדים כל דבר אחר: גיזום, ניקוי פילטר, דישון וטיפול באצות.',
-      bullets: ['כל רשומה ניתנת לעריכה ולמחיקה.'],
+      bullets: ['כל רשומה ניתנת לעריכה ולמחיקה.', 'אפשר לצרף תמונה לרשומה ביומן התחזוקה.'],
     },
     {
       id: 'lighting',
@@ -67,6 +67,18 @@ export const TUTORIAL_STEPS = {
       title: 'צמחייה ובעלי חיים, עם תמונות',
       body: 'מתעדים כל צמח (ומיקומו במיכל) וכל דג, שרימפס, חילזון או אלמוג (עם כמות). אפשר לצרף תמונה לכל אחד, מהמצלמה או מהגלריה.',
       bullets: ['לחיצה על תמונה קטנה מגדילה אותה.'],
+    },
+    {
+      id: 'products',
+      icon: 'Package',
+      title: 'המוצרים שלי וההוצאות',
+      body: 'כל מה שקנית לאקווריום במקום אחד: ציוד, דשנים, מזון, צמחים ודגים. לכל מוצר מוסיפים מחיר, מצב (בשימוש, לא בשימוש, נמכר או נזרק), תמונה ושדות פרטים חופשיים.',
+      bullets: [
+        'בראש הלשונית רואים את סך ההוצאות. מוצר שנמכר מוריד מהסכום את מחיר המכירה.',
+        'אפשר לסנן ולהציג רק מוצרים שעוד אין להם מחיר, וגרף מראה כמה הוצאת על כל קטגוריה ובכל חודש.',
+        '"ייבוא בעזרת AI": מעתיקים פרומפט, שולחים ל-AI עם תמונות של המוצר, ומדביקים את התשובה. הטופס מתמלא לבד.',
+        'בלשוניות התאורה והצמחייה, כפתור החבילה מוסיף פריט קיים למוצרים שלי.',
+      ],
     },
     {
       id: 'schedule',
@@ -116,7 +128,7 @@ export const TUTORIAL_STEPS = {
       title: 'Profiles: one per aquarium',
       body: 'Each aquarium is a separate profile with its dimensions, substrate, equipment and type (freshwater or saltwater). Pick a profile from the list at the top.',
       bullets: [
-        '"New Profile" adds another tank; the pencil edits the current one.',
+        '"Add aquarium" adds another tank; the pencil edits the current one.',
         'Volume is calculated automatically from the dimensions and glass thickness.',
         'The download button exports everything to Excel or a JSON backup.',
         'Deleting a profile requires the deletion password you set.',
@@ -148,7 +160,7 @@ export const TUTORIAL_STEPS = {
       icon: 'Droplets',
       title: 'Water changes & maintenance log',
       body: 'Log each water change as a percentage; the app converts it to liters using your tank volume. Use the maintenance log for everything else: trimming, filter cleaning, dosing and algae treatment.',
-      bullets: ['Every entry can be edited or deleted.'],
+      bullets: ['Every entry can be edited or deleted.', 'You can attach a photo to a maintenance log entry.'],
     },
     {
       id: 'lighting',
@@ -166,6 +178,18 @@ export const TUTORIAL_STEPS = {
       title: 'Plants & livestock, with photos',
       body: 'Record every plant (and where it is placed) and every fish, shrimp, snail or coral (with quantity). Attach a photo to each one from your camera or gallery.',
       bullets: ['Tap a thumbnail to enlarge it.'],
+    },
+    {
+      id: 'products',
+      icon: 'Package',
+      title: 'My Products & spending',
+      body: 'Everything you bought for the aquarium in one place: equipment, fertilizers, food, plants and fish. Each product has a price, a status (in use, not in use, sold or discarded), a photo and free-form detail fields.',
+      bullets: [
+        'The top of the tab shows your total spending. A sold product subtracts its sale price.',
+        'Filter to show only products without a price; charts show how much you spent per category and per month.',
+        '"Import with AI": copy a prompt, send it to an AI with product photos, and paste the reply. The form fills itself.',
+        'In the Lighting and Plants tabs, the package button adds an existing item to My Products.',
+      ],
     },
     {
       id: 'schedule',

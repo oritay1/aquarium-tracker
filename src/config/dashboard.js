@@ -14,6 +14,7 @@ export const DASHBOARD_WIDGETS = [
   { id: 'tasks', size: 'half' },
   { id: 'recentLogs', size: 'half' },
   { id: 'inhabitants', size: 'half' },
+  { id: 'expenses', size: 'small' },
 ];
 
 export const CHART_WIDGET_PREFIX = 'chart:';

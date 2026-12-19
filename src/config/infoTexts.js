@@ -59,6 +59,26 @@ export const INFO_TEXTS = {
       title: 'המשימה הבאה',
       body: 'משימת התחזוקה הקרובה ביותר מלוח המשימות. לתזכורות בטלפון, הוסף את המשימה ליומן Google מתוך לשונית לוח המשימות.',
     },
+    productsTotal: {
+      title: 'סך ההוצאות',
+      body: 'הסכום של כל המחירים ששולמו על המוצרים באקווריום הזה, פחות מחירי המכירה של מוצרים שסומנו "נמכר". לדוגמה, מוצר שנקנה ב-300 ונמכר ב-100 מוסיף לסכום 200 בלבד. מוצר שנזרק נשאר בסכום, כי הכסף הוצא. מוצרים בלי מחיר לא נספרים, ולכן כדאי להשלים להם מחיר (הכפתור הצהוב מציג אותם). מחיר 0 הוא מחיר תקין, למשל למוצר שקיבלת בחינם.',
+    },
+    productsCharts: {
+      title: 'פילוח ההוצאות',
+      body: '"לפי קטגוריה" מראה כמה מכלל ההוצאה הלך לכל סוג מוצר (אחרי קיזוז מכירות), באחוזים ובשקלים. "לפי חודש" מראה כמה קנית בכל חודש, לפי תאריך הקנייה, ולכן מוצר בלי תאריך קנייה לא יופיע בו.',
+    },
+    productFields: {
+      title: 'פרטים ופרמטרים',
+      body: 'לכל מוצר נתונים אחרים: לפילטר יש ספיקה, לתאורה הספק ולומן, לדשן מינון ותוקף. כאן מוסיפים כמה שדות שרוצים, כל שדה עם שם וערך. ההצעות המקווקוות מותאמות לקטגוריה שנבחרה, ולחיצה עליהן מוסיפה שדה מוכן.',
+    },
+    addToProducts: {
+      title: 'הוספה למוצרים שלי',
+      body: 'כפתור החבילה ליד פריט (גוף תאורה, צמח או בעל חיים) יוצר ממנו מוצר בלשונית "המוצרים שלי", עם השם והפרטים שכבר הזנת, כדי שלא תצטרך להקליד שוב. אחר כך נשאר להוסיף שם מחיר, תאריך קנייה ותמונה. אחרי ההוספה הכפתור הופך לסימן ✓, וכך אי אפשר להוסיף את אותו פריט פעמיים. מחיקת הפריט המקורי לא מוחקת את המוצר.',
+    },
+    aiImport: {
+      title: 'ייבוא בעזרת AI',
+      body: 'הפרומפט מבקש מה-AI להחזיר את פרטי המוצר במבנה JSON קבוע, שהאפליקציה יודעת לקרוא. הנתונים עוברים בדיקה קפדנית לפני שהם מוצגים: רק שדות מוכרים נקלטים, לכל ערך יש מגבלת אורך, מספרים ותאריכים נבדקים, קישורים מתקבלים רק בפורמט https, ותווים חשודים מוסרים. שום דבר לא נשמר בלי שתאשר. מוצר אחד נפתח בטופס לבדיקה, וכמה מוצרים מוצגים ברשימה לפני ההוספה. תמונות לא עוברות דרך ה-JSON, ומוסיפים אותן בעריכת המוצר.',
+    },
     pushNotifications: {
       title: 'התראות לטלפון',
       body: 'ההתראות נשלחות משרת מתוזמן שבודק בערך כל 10 דקות אילו משימות הגיע זמנן, ולכן התראה עשויה להגיע באיחור של כמה דקות (ולפעמים יותר). ההתראה נשלחת פעם אחת לכל מועד: אם משימה חוזרת לא סומנה כבוצעה, לא יישלחו תזכורות נוספות עד המועד הבא. ההפעלה היא לכל מכשיר בנפרד. באייפון (iOS 16.4 ומעלה) צריך קודם להוסיף את האפליקציה למסך הבית ולפתוח אותה משם. מתוך האתר המוטמע ב-Google Sites אי אפשר להפעיל התראות, ולכן פותחים את האפליקציה בלשונית נפרדת. "התראת בדיקה" מוצגת מהמכשיר עצמו ובודקת שהוא מציג התראות; היא לא עוברת דרך השרת.',
@@ -184,6 +204,26 @@ export const INFO_TEXTS = {
     nextTask: {
       title: 'Next Task',
       body: 'The nearest maintenance task from the schedule. For phone reminders, add the task to Google Calendar from the Schedule tab.',
+    },
+    productsTotal: {
+      title: 'Total spending',
+      body: 'The sum of all prices paid for this aquarium\'s products, minus the sale price of products marked "Sold". For example, a product bought for 300 and sold for 100 adds only 200. A discarded product stays in the total, because the money was spent. Products without a price are not counted, so fill them in (the yellow button lists them). A price of 0 is valid, e.g. for something you got for free.',
+    },
+    productsCharts: {
+      title: 'Spending breakdown',
+      body: '"By category" shows how much of your total went to each kind of product (after sales), in percent and shekels. "By month" shows how much you bought each month by purchase date, so products without a purchase date are not included there.',
+    },
+    productFields: {
+      title: 'Details & parameters',
+      body: 'Every product has different data: a filter has a flow rate, a light has power and lumens, a fertilizer has a dose and expiry. Add as many fields as you like, each with a name and a value. The dashed suggestions match the selected category; click one to add a ready-made field.',
+    },
+    addToProducts: {
+      title: 'Add to My Products',
+      body: 'The package button next to an item (a light, plant or animal) creates a product from it in "My Products", with the name and details you already entered, so you don\'t type them twice. Then add the price, purchase date and photo there. Once added, the button turns into a ✓, so the same item can\'t be added twice. Deleting the original item does not delete the product.',
+    },
+    aiImport: {
+      title: 'Import with AI',
+      body: 'The prompt asks the AI to return the product details in a fixed JSON structure the app can read. The data is strictly checked before it is shown: only known fields are accepted, every value has a length limit, numbers and dates are validated, links must be https, and suspicious characters are removed. Nothing is saved without your confirmation: one product opens in the form for review, several are listed before adding. Photos don\'t go through the JSON; add them when editing the product.',
     },
     pushNotifications: {
       title: 'Phone notifications',

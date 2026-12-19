@@ -3,6 +3,8 @@
 Newest first. One entry per merged change; link decisions (`Dn`) where relevant.
 
 ## 2026-12-19
+- **My Products:** new tab with products per aquarium (status, price, sale price, photo, custom fields with suggestions), total spending with sales deducted, "without price" filter, category/month charts, "Add to My Products" from lights/plants/livestock, "Import with AI" (fixed prompt + hardened JSON parser, animated guide), Spending dashboard widget, Excel Products sheet (D13).
+- **Maintenance log photos**; header button renamed to "Add aquarium"; tutorial gains a My Products step (12 steps).
 - **Plan:** `docs/plans/scheduled-notifications.md` — move notification scheduling to a per-minute Cloud Function (Blaze), because GitHub Actions cron is not timely.
 - **Phone notifications:** per-task "Phone notification" option (time + device time zone) and a per-device enable/disable/test card in the Schedule tab; Web Push via FCM with a plain service worker; GitHub Actions job every 10 min sends due notifications exactly once (`pushTokens`, `notificationLog`) (D12). Public VAPID key configured. Notifier logs ids only (public Actions logs); cron moved to off-round minutes. App is now installable (PWA manifest + icons, needed for iPhone). `?tab=` deep link. Excel schedule sheet gains a PhoneNotification column.
 - **Agent workflow:** `CLAUDE.md` rule 11 — give a (non-binding) time estimate at the start of every task.

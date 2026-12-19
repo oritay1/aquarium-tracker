@@ -31,17 +31,18 @@ History arrays (written **only** via transactional mutators, see [architecture.m
 |-------|-----------|-------|
 | `waterTests` | `{ id, date, notes, <paramKey>: number … }` — only measured params are present | newest first |
 | `waterChanges` | `{ id, date, percentage, liters, notes, taskId? }` — `taskId` set when recorded by completing a water-change task | newest first |
-| `maintenanceLogs` | `{ id, date, category, notes, taskId? }` — `taskId` set when created by completing a (non-water-change) task | newest first |
+| `maintenanceLogs` | `{ id, date, category, notes, taskId?, photoId? }` — `taskId` set when created by completing a (non-water-change) task | newest first |
 | `maintenanceTasks` | `{ id, title, category, intervalDays (0 = one-time), dueDate, time ('' or 'HH:MM'), notes, lastDone?, createdAt, notify?, notifyTz? }` — `notify: true` (only with a time) sends a phone notification at `dueDate time` in IANA zone `notifyTz`; absent = no notification | any (UI sorts by due) |
 | `lights` | `{ id, name, quantity, watts, lumens, dimming, spectrum, kelvin, hasUva, mounting, heightAboveWater, ipRating, startTime, endTime, lifespanHours, active }` — numeric inputs may be strings | insertion |
 | `plants` | `{ id, name, placement, notes, photoId? }` | insertion |
 | `livestock` | `{ id, name, category, quantity, notes, photoId? }` | insertion |
+| `products` | `{ id, name, category, status, price?, salePrice?, quantity?, purchaseDate?, store?, brand?, model?, link?, notes?, fields?: [{ id, label, value }], photoId?, source?: { type: 'light' \| 'plant' \| 'livestock', id }, createdAt, updatedAt? }` — optional keys are omitted when empty (never `''`/`undefined`); `price` = total paid (0 = free, absent = not entered); `salePrice` only when `status: 'sold'`; `source` links an item added via "Add to My Products". Max 500 per profile | newest first (UI sorts by status, date) |
 
-Item IDs: `<prefix>_<timestamp>_<rand>` via `newId()` (older items: `<prefix>_<timestamp>`). Prefixes: `wt`, `wc`, `lg`, `tk`, `lt`, `pl`, `lv`.
+Item IDs: `<prefix>_<timestamp>_<rand>` via `newId()` (older items: `<prefix>_<timestamp>`). Prefixes: `wt`, `wc`, `lg`, `tk`, `lt`, `pl`, `lv`, `pr` (products), `pf` (product fields).
 
 ### `photos/{photoId}`
 
-`{ profileId, dataUrl, width, height, createdAt }` — `dataUrl` is a compressed JPEG (`data:image/jpeg;base64,…`, ≤ ~700 KB of text, longest side ≤ 1024 px). Referenced from `plants[].photoId` / `livestock[].photoId`. ID: `ph_<timestamp>_<rand>`.
+`{ profileId, dataUrl, width, height, createdAt }` — `dataUrl` is a compressed JPEG (`data:image/jpeg;base64,…`, ≤ ~700 KB of text, longest side ≤ 1024 px). Referenced from `plants[].photoId` / `livestock[].photoId` / `maintenanceLogs[].photoId` / `products[].photoId`. ID: `ph_<timestamp>_<rand>`.
 
 Lifecycle: created before the referencing entry is saved; deleted when the entry is deleted or its photo replaced/removed; all photos with `profileId == X` are deleted (best-effort) when profile X is deleted.
 
@@ -73,6 +74,8 @@ These English strings are persisted; display labels are in `i18n.js`. Adding new
 - Light `spectrum` ids, `mounting` ids (`LIGHT_SPECTRUM_TYPES`, `MOUNTING_TYPES`), `IP_RATINGS`
 - Water parameter keys (`WATER_PARAMETERS[].key`) — they are field names inside `waterTests`
 - Dashboard widget ids
+- `PRODUCT_CATEGORIES` keys: Tank, Lighting, Filtration, CO2, Substrate, Hardscape, Fertilizer, Food, Plants, Livestock, Heating, WaterCare, Testing, Maintenance, Electrical, Other
+- `PRODUCT_STATUSES`: inUse, notInUse, sold, discarded
 
 ## Invariants
 
@@ -81,7 +84,8 @@ These English strings are persisted; display labels are in `i18n.js`. Adding new
 3. Numeric-looking inputs may be stored as strings; always coerce with `Number()` when calculating.
 4. Never write `undefined` into Firestore (it is rejected) — delete the key instead (see `withPhotoId`).
 5. Profile documents must stay well under Firestore's 1 MiB limit: no images or other large blobs inside them.
-6. `deletePasswordHash` is never shown, exported (`exportProfileToJSON` strips it) or sent from the profile form unless a new password was typed.
+6. Imported/pasted product data is untrusted: it is accepted only through `parseProductImport` (see features.md) and saved only after the user reviews it.
+7. `deletePasswordHash` is never shown, exported (`exportProfileToJSON` strips it) or sent from the profile form unless a new password was typed.
 
 ## Security rules
 

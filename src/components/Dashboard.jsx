@@ -9,6 +9,7 @@ import ParamChart from './ParamChart';
 import { StatusChip, TaskDoneButton } from './ScheduleTab';
 import { PhotoThumb } from './Photo';
 import Tooltip from './Tooltip';
+import { summarizeExpenses, formatMoney } from '../utils/products';
 
 const SIZE_CLS = {
   small: 'col-span-1',
@@ -110,6 +111,18 @@ export default function Dashboard({ profile, t, lang, layout, onLayoutChange, on
     }
 
     switch (id) {
+      case 'expenses': {
+        const s = summarizeExpenses(profile.products || []);
+        return (
+          <Card title={t.widgets.expenses} info={info('productsTotal')} action={<LinkButton onClick={() => onNavigate('products')}>{t.viewAll}</LinkButton>}>
+            <div className="text-2xl font-bold tabular-nums">{formatMoney(s.total, lang)}</div>
+            <div className="text-xs text-slate-500">
+              {t.productsCount.replace('{n}', s.count)}
+              {s.missingPrice.length > 0 && <span className="text-amber-600 dark:text-amber-400"> · {t.productsMissingPriceShort.replace('{n}', s.missingPrice.length)}</span>}
+            </div>
+          </Card>
+        );
+      }
       case 'volume':
         return (
           <StatCard
