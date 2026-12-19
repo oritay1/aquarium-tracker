@@ -33,6 +33,7 @@ src/
 ├── config/                  # Static data only (no React)
 │   ├── products.js          # My Products: category/status keys, chart colors, suggested fields, PRODUCT_LIMITS
 │   ├── aiPrompt.js          # Fixed AI prompt (he/en) for product JSON import
+│   ├── waterAiPrompts.js    # Water-test AI prompts per testing method (strips/liquid/digital/report), built per tank type; WATER_IMPORT_LIMITS
 │   ├── catalogs.js          # Substrates, light spectra/mounting, IP ratings, WATER_PARAMETERS (+ per-type overrides), stored category keys, task interval presets
 │   ├── dashboard.js         # Dashboard widget catalog, sizes, default layout
 │   ├── i18n.js              # UI strings: TRANSLATIONS.he / TRANSLATIONS.en
@@ -49,7 +50,9 @@ src/
 │   ├── images.js            # compressImage (canvas → JPEG data URL)
 │   ├── photos.js            # commitPhotoDraft / withPhotoId (upload-then-save flow)
 │   ├── products.js          # Spending summary, net cost, sorting, compactProduct, builders for "Add to My Products"
+│   ├── importSafety.js      # Shared hardening for pasted AI JSON: size cap, extract + JSON.parse, cleanText, cleanDate, own
 │   ├── productImport.js     # Hardened parser/sanitizer for pasted product JSON (AI import)
+│   ├── waterTestImport.js   # Hardened parser for pasted water-test JSON (param whitelist per tank type, bounds, duplicates)
 │   ├── push.js              # Notification capability checks (iframe, iOS install, permission), time zone
 │   └── exportExcel.js       # 9-sheet .xlsx + sanitized .json export
 └── components/
@@ -65,6 +68,8 @@ src/
     ├── ProfileModal.jsx     # Create/edit profile settings
     ├── DeleteProfileModal.jsx
     ├── WaterTestsTab.jsx
+    ├── WaterAiImportDialog.jsx # Water tests → Enter with AI (method picker, per-method prompt/tips, preview)
+    ├── AiImportParts.jsx    # Shared AI-dialog parts: shell, animated steps, copy prompt, paste box, error
     ├── ChartsTab.jsx
     ├── WaterChangesTab.jsx
     ├── LightingTab.jsx

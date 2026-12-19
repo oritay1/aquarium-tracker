@@ -3,6 +3,7 @@
 Newest first. One entry per merged change; link decisions (`Dn`) where relevant.
 
 ## 2026-12-19
+- **Water tests with AI:** "Enter with AI" in the Water Tests form — pick the testing method (strips / drop kit / digital meter / report or log), copy its tank-type-specific prompt, paste the AI reply; hardened parser (`utils/waterTestImport.js`), preview with status colors, one test fills the form, several are added together, duplicates skipped (D14). Shared AI-import hardening (`utils/importSafety.js`) and dialog parts (`AiImportParts.jsx`) now used by both products and water tests.
 - **My Products:** new tab with products per aquarium (status, price, sale price, photo, custom fields with suggestions), total spending with sales deducted, "without price" filter, category/month charts, "Add to My Products" from lights/plants/livestock, "Import with AI" (fixed prompt + hardened JSON parser, animated guide), Spending dashboard widget, Excel Products sheet (D13).
 - **Maintenance log photos**; header button renamed to "Add aquarium"; tutorial gains a My Products step (12 steps).
 - **Plan:** `docs/plans/scheduled-notifications.md` — move notification scheduling to a per-minute Cloud Function (Blaze), because GitHub Actions cron is not timely.
