@@ -6,7 +6,8 @@ name: Task notifications
 # repository are disabled automatically after 60 days without repository activity (re-enable in Actions).
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    # Off-round minutes: GitHub delays/drops more runs at :00/:10 (peak load).
+    - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:

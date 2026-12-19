@@ -3,7 +3,7 @@
 Newest first. One entry per merged change; link decisions (`Dn`) where relevant.
 
 ## 2026-12-19
-- **Phone notifications:** per-task "Phone notification" option (time + device time zone) and a per-device enable/disable/test card in the Schedule tab; Web Push via FCM with a plain service worker; GitHub Actions job every 10 min sends due notifications exactly once (`pushTokens`, `notificationLog`) (D12). Public VAPID key configured. App is now installable (PWA manifest + icons, needed for iPhone). `?tab=` deep link. Excel schedule sheet gains a PhoneNotification column.
+- **Phone notifications:** per-task "Phone notification" option (time + device time zone) and a per-device enable/disable/test card in the Schedule tab; Web Push via FCM with a plain service worker; GitHub Actions job every 10 min sends due notifications exactly once (`pushTokens`, `notificationLog`) (D12). Public VAPID key configured. Notifier logs ids only (public Actions logs); cron moved to off-round minutes. App is now installable (PWA manifest + icons, needed for iPhone). `?tab=` deep link. Excel schedule sheet gains a PhoneNotification column.
 - **Agent workflow:** `CLAUDE.md` rule 11 — give a (non-binding) time estimate at the start of every task.
 
 ## 2026-12-09
