@@ -106,6 +106,7 @@ export async function exportProfileToExcel(profile) {
     RepeatEveryDays: Number(x.intervalDays) || 'One-time',
     NextDue: x.dueDate || '',
     Time: x.time || '',
+    PhoneNotification: x.notify === true ? 'Yes' : '',
     LastDone: x.lastDone || '',
     Notes: x.notes || '',
   }));

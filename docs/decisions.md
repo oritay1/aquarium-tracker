@@ -32,7 +32,7 @@ Short records of choices that are not obvious from the code. Add a new entry (ne
 **Decision:** "Add to Google Calendar" opens `calendar.google.com/calendar/render?action=TEMPLATE…` with `RRULE` and `authuser`.
 **Why:** Zero setup, no extra OAuth scopes or app verification; reminders come from the user's calendar defaults.
 **Alternatives:** Calendar API sync (`calendar.events` scope → OAuth consent/verification, short-lived tokens, re-auth) — possible future upgrade; `.ics` files.
-**Consequence:** One-way, one-time: later edits in the app are not reflected in the calendar.
+**Consequence:** One-way, one-time: later edits in the app are not reflected in the calendar. Complemented (not replaced) by in-app phone notifications (D12).
 
 ## D7 — User settings in Firestore, not localStorage (2026-12-09)
 **Decision:** Dashboard layout and tutorial flag live in `userSettings/{uid}`.
@@ -57,3 +57,9 @@ Short records of choices that are not obvious from the code. Add a new entry (ne
 - **Context:** the `xlsx` package on npm stopped at 0.18.5 and has unfixed high advisories (prototype pollution, ReDoS). SheetJS publishes fixed versions only at `cdn.sheetjs.com`.
 - **Decision:** `package.json` pins `"xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"`. `exportProfileToExcel` is `async` and does `await import('xlsx')`, so the library is a separate chunk downloaded only when exporting.
 - **Consequences:** `npm outdated` won't report new SheetJS versions — check https://cdn.sheetjs.com/ and update the URL manually. `npm ci` needs access to that CDN. In Node (tests), call `XLSX.set_fs(fs)` before `writeFile`.
+
+## D12 — Phone notifications via FCM Web Push + GitHub Actions scheduler (2026-12-19)
+- **Context:** the owner wants a phone notification at a task's date and time. Web notifications at a future time need a server push: there is no reliable browser API to schedule local notifications (Notification Triggers was abandoned), and the Spark plan has no Cloud Functions / Cloud Scheduler.
+- **Decision:** devices register for Web Push with Firebase Cloud Messaging (free on Spark) and store their token in `pushTokens`. A GitHub Actions cron job (`notify.yml`, every 10 min) runs `scripts/notify/send-notifications.mjs` with a service-account secret: it finds tasks with `notify: true` whose local due moment (`dueDate time` in `notifyTz`) falls in the last 180 minutes and sends a data-only message to every token. `notificationLog` (`create()` = exactly once) prevents duplicates across overlapping/delayed runs. The service worker is a plain `push` handler (no Firebase SDK in the worker, no CDN dependency).
+- **Alternatives:** Blaze plan + scheduled Cloud Function (precise, but billing account required); third-party push/cron services (extra accounts, data leaves Google); Telegram/ntfy bots (separate app); Google Calendar links only (D6 — kept as a second option).
+- **Consequences:** delivery is best-effort and may be several minutes late (GitHub cron delays; runs can be skipped under load). Scheduled workflows in public repos are disabled after 60 days without commits — re-enable in the Actions tab. iPhone requires iOS 16.4+ and the app added to the Home Screen; notifications cannot be enabled inside the Google Sites iframe. The time zone is stored per task (`notifyTz`) because the server runs in UTC. One notification per due date: unfinished recurring tasks are not re-notified.

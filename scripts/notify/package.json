@@ -1,0 +1,15 @@
+{
+  "name": "aquarium-tracker-notify",
+  "private": true,
+  "type": "module",
+  "description": "Scheduled sender of task notifications (runs in GitHub Actions, see .github/workflows/notify.yml)",
+  "scripts": {
+    "send": "node send-notifications.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.7.0"
+  }
+}

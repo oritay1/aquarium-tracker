@@ -56,8 +56,12 @@ Each section: what the user sees → where the code is → notable logic. Keep t
   - Regular tasks → log entry (`✓ title`, `taskId`) in `maintenanceLogs`.
   - **Water-change tasks** (`category: 'WaterChange'`) → `WaterChangeDoneDialog` asks for date (default today, editable), percentage (default = last change), notes; liters are calculated; the change is added to `waterChanges` (with `taskId`) instead of the log, so the Water Changes tab and "last water change" update.
 - **Skip** (recurring only, ⏭ icon): advances from the current due date without recording the task as done.
+- **Phone notifications** (Web Push): tick "Phone notification" on a task (requires a time; defaults to 09:00) → on the due date at that time (in the time zone of the device that saved the task) every device that enabled notifications gets a notification (task title, tank name, notes; tap opens the Schedule tab). Sent once per due date/time; a bell icon marks such tasks.
+  - Per-device switch at the top of the Schedule tab (`PushSetup`): enable / disable / local test notification. Explains why it is unavailable when: not configured (no VAPID key), inside the Google Sites iframe (link to open in a new tab), iPhone not installed to the Home Screen, browser unsupported, permission blocked.
+  - Sending is done by a scheduled GitHub Actions job every ~10 minutes (`scripts/notify`), so delivery can be a few minutes late (D12).
+  - The app is installable (PWA manifest + icons), which iPhone requires for web push.
 - **Add to Google Calendar**: opens a pre-filled event (all-day, or 30-min timed event in the browser's time zone) with an `RRULE` for recurrence, in the signed-in Google account (`authuser`). Calendar notifications provide phone reminders. Not synced back — edits in the app don't update the calendar event.
-- Code: `ScheduleTab.jsx` (also `StatusChip`, `TaskDoneButton`), `WaterChangeDoneDialog.jsx`, `utils/schedule.js`.
+- Code: `ScheduleTab.jsx` (also `StatusChip`, `TaskDoneButton`), `WaterChangeDoneDialog.jsx`, `PushSetup.jsx`, `utils/schedule.js`, `utils/push.js`, `services/firebase.js` (push section), `public/push-sw.js`, `scripts/notify/send-notifications.mjs`, `.github/workflows/notify.yml`.
 
 ## Maintenance log
 - Free-text entries with category; edit/delete. Also receives entries from completed tasks.
@@ -70,6 +74,7 @@ Each section: what the user sees → where the code is → notable logic. Keep t
 
 ## Cross-cutting
 - Hebrew (RTL) / English (LTR) toggle; light/dark theme.
+- Deep link: `?tab=<tabId>` opens a tab (used by notification clicks).
 - Dates are displayed as `DD/MM/YYYY` (charts: `DD/MM` ticks) via `formatDate`; stored as ISO. Native date inputs follow the browser/OS locale.
 - Every icon button shows an instant tooltip on hover/keyboard focus describing what it does (`Tooltip.jsx`, `t.tip…` strings).
 - Error toast on failed writes; forms keep their input on failure.

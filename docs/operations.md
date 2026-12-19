@@ -16,6 +16,8 @@
 - Watch: `gh run list --workflow deploy.yml` / `gh run watch <id>`.
 - Rollback: `git revert <commit>` on `main` and push (redeploys the previous code). Data is not rolled back.
 
+- `.github/workflows/notify.yml` runs every 10 minutes (and manually, with an optional dry run) to send task notifications. It exits quietly until the `FIREBASE_SERVICE_ACCOUNT` secret exists. GitHub disables scheduled workflows in public repos after 60 days without repository activity: re-enable it under Actions → Task notifications.
+
 ## Firebase console configuration
 
 | Setting | Where | Value |
@@ -25,6 +27,14 @@
 | Firestore rules | Firestore → Rules | owner-only wildcard rule (see [data-model.md](data-model.md#security-rules)) |
 
 The Firebase web config in `services/firebase.js` (including `apiKey`) is public by design; security comes from the rules.
+
+### Phone notifications setup (one-time)
+1. Firebase Console → Project settings → **Cloud Messaging**: make sure *Firebase Cloud Messaging API (V1)* is enabled. Under **Web configuration → Web Push certificates** click *Generate key pair* and copy the public key into `PUSH_VAPID_KEY` in `src/services/firebase.js` (public by design), then deploy.
+2. Firebase Console → Project settings → **Service accounts** → *Generate new private key* (JSON). In GitHub: repository Settings → Secrets and variables → Actions → *New repository secret* named `FIREBASE_SERVICE_ACCOUNT` with the whole JSON as the value. Delete the downloaded file afterwards. Never commit it.
+3. GitHub → Actions → *Task notifications* → *Run workflow* (dry run) to check the setup in the log.
+4. On each phone: open the app directly (not inside Google Sites; on iPhone first *Add to Home Screen* and open from the icon) → Schedule tab → *Enable on this device*.
+
+The service account has full admin access to the project: keep it only in the GitHub secret; rotate it (delete the key in Google Cloud → IAM → Service accounts) if it may have leaked.
 
 ### Changing rules safely
 1. Publish rules that work for **both** the deployed app and the new code.
@@ -60,3 +70,6 @@ Firestore: 50 000 reads, 20 000 writes, 20 000 deletes, 1 GiB stored. Typical us
 | Photos fail to upload but other saves work | Rules don't cover `photos/` | Use the wildcard rule |
 | Dashboard layout doesn't persist / tutorial shows every time | Rules don't cover `userSettings/` | Use the wildcard rule |
 | Old UI after deploy | Browser cache | Hard reload (Cmd/Ctrl+Shift+R) |
+| No phone notification arrives | Device not enabled, workflow disabled/failing, secret missing, task without `notify`/time, or OS-level notification settings | Check the Schedule tab card on the phone; check Actions → Task notifications logs; check phone notification settings for the browser/app |
+| "Notifications not set up" in the app | `PUSH_VAPID_KEY` empty | Setup step 1 above |
+| iPhone: no "Enable" button | Opened in Safari rather than from the Home Screen icon, or iOS < 16.4 | Add to Home Screen and open from there |

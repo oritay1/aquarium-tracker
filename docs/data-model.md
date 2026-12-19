@@ -32,7 +32,7 @@ History arrays (written **only** via transactional mutators, see [architecture.m
 | `waterTests` | `{ id, date, notes, <paramKey>: number … }` — only measured params are present | newest first |
 | `waterChanges` | `{ id, date, percentage, liters, notes, taskId? }` — `taskId` set when recorded by completing a water-change task | newest first |
 | `maintenanceLogs` | `{ id, date, category, notes, taskId? }` — `taskId` set when created by completing a (non-water-change) task | newest first |
-| `maintenanceTasks` | `{ id, title, category, intervalDays (0 = one-time), dueDate, time ('' or 'HH:MM'), notes, lastDone?, createdAt }` | any (UI sorts by due) |
+| `maintenanceTasks` | `{ id, title, category, intervalDays (0 = one-time), dueDate, time ('' or 'HH:MM'), notes, lastDone?, createdAt, notify?, notifyTz? }` — `notify: true` (only with a time) sends a phone notification at `dueDate time` in IANA zone `notifyTz`; absent = no notification | any (UI sorts by due) |
 | `lights` | `{ id, name, quantity, watts, lumens, dimming, spectrum, kelvin, hasUva, mounting, heightAboveWater, ipRating, startTime, endTime, lifespanHours, active }` — numeric inputs may be strings | insertion |
 | `plants` | `{ id, name, placement, notes, photoId? }` | insertion |
 | `livestock` | `{ id, name, category, quantity, notes, photoId? }` | insertion |
@@ -44,6 +44,14 @@ Item IDs: `<prefix>_<timestamp>_<rand>` via `newId()` (older items: `<prefix>_<t
 `{ profileId, dataUrl, width, height, createdAt }` — `dataUrl` is a compressed JPEG (`data:image/jpeg;base64,…`, ≤ ~700 KB of text, longest side ≤ 1024 px). Referenced from `plants[].photoId` / `livestock[].photoId`. ID: `ph_<timestamp>_<rand>`.
 
 Lifecycle: created before the referencing entry is saved; deleted when the entry is deleted or its photo replaced/removed; all photos with `profileId == X` are deleted (best-effort) when profile X is deleted.
+
+### `pushTokens/{tokenId}`
+
+One document per device that enabled phone notifications: `{ token, uid, userAgent, createdAt, updatedAt }`. `token` is the FCM registration token; the id is the first 40 hex chars of its SHA-256. Written by the client (`enablePushNotifications`, refreshed once per session), deleted on disable or by the sender when FCM reports the token as expired. This device's id is kept in `localStorage` `aq_push_token`.
+
+### `notificationLog/{profileId__taskId__YYYY-MM-DDTHH:MM}`
+
+`{ profileId, taskId, due, sentAt }` — written **only by the server-side sender** (`scripts/notify`) to guarantee one notification per task due moment; entries older than 30 days are pruned. Not shown in the app.
 
 ### `userSettings/{uid}`
 
@@ -92,7 +100,7 @@ service cloud.firestore {
 }
 ```
 
-The wildcard covers every collection, so new collections need no rule change. The app itself never hardcodes the owner identity; it reacts to `permission-denied` by showing the "no access" screen.
+The wildcard covers every collection, so new collections need no rule change. The notification sender uses the Admin SDK (service account), which bypasses rules. The app itself never hardcodes the owner identity; it reacts to `permission-denied` by showing the "no access" screen.
 
 ## localStorage
 
@@ -101,5 +109,6 @@ The wildcard covers every collection, so new collections need no rule change. Th
 | `aq_lang` | `he` \| `en` |
 | `aq_theme` | `light` \| `dark` |
 | `aq_profile` | last selected profile id |
+| `aq_push_token` | id of this device's `pushTokens` doc (present = notifications enabled here) |
 
 Only UI preferences that may differ per device belong here; anything that should sync goes to `userSettings`.
