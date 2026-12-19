@@ -210,7 +210,7 @@ export async function saveUserSettings(uid, updates) {
 // Schema: pushTokens/{tokenId} = { token, uid, userAgent, createdAt, updatedAt }
 // The public VAPID key comes from Firebase Console → Project settings → Cloud Messaging →
 // Web Push certificates. It is public by design (like apiKey). Empty = feature not configured yet.
-export const PUSH_VAPID_KEY = '';
+export const PUSH_VAPID_KEY = 'BOPDIQZBeFFrNRTs9dp06BtPtU7N7nVBV8i67GlEWHzJ-r985J_FV_HPdw2UxjL2KsUS6urbLnw2witSU7qFoPA';
 const PUSH_TOKENS_COLLECTION = 'pushTokens';
 const PUSH_SW_URL = `${import.meta.env.BASE_URL}push-sw.js`;
 
