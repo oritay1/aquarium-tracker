@@ -2,6 +2,9 @@
 
 Newest first. One entry per merged change; link decisions (`Dn`) where relevant.
 
+## 2026-12-19
+- **Agent workflow:** `CLAUDE.md` rule 11 — give a (non-binding) time estimate at the start of every task.
+
 ## 2026-12-09
 - **Dependencies:** `firebase` 13.5.0 (fixes `@grpc/grpc-js` advisory); `xlsx` moved to SheetJS 0.20.3 from the official CDN tarball (npm copy is abandoned and vulnerable) (D11). `npm audit --omit=dev` is clean.
 - **Bundle:** SheetJS is lazy-loaded on Excel export (own chunk, ~490 kB); initial JS 1,655 → 1,382 kB. Export failures show a toast.

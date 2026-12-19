@@ -33,3 +33,4 @@ Pushing to `main` auto-deploys (GitHub Actions). Work on a branch; merge to `mai
 8. **Dark mode** variants on every surface; **iframe/mobile**-friendly layouts (no fixed viewport assumptions). Icon-only buttons are wrapped in `<Tooltip>` (with `aria-label`), never native `title`.
 9. **Code comments and technical docs in English.** User-facing replies to the owner are in Hebrew.
 10. **Docs are part of every change, in the same commit:** update the matching file(s) in `docs/` (features, data model, calculations, decisions, directory map), keep `src/config/tutorial.js` in sync with user-visible features, and append to `docs/changelog.md`.
+11. **Time estimate up front:** at the start of every task the owner sends, give a rough estimate of how long the run will take before starting work. It is a non-binding estimate (the actual time may be longer or shorter).
