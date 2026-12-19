@@ -76,7 +76,8 @@ export const TUTORIAL_STEPS = {
       bullets: [
         'משימות להיום או באיחור מסומנות במונה אדום על הלשונית.',
         '"בוצע" רושם את המשימה ביומן וקובע את המועד הבא. במשימת החלפת מים נפתח חלון לרישום האחוז, וההחלפה נכנסת ללשונית החלפות מים.',
-        'כפתור היומן מוסיף את המשימה ליומן Google, ומשם מגיעות התראות לטלפון.',
+        'סימון "התראה לטלפון" במשימה שולח התראה ביום ובשעה שנקבעו, לכל מכשיר שבו הפעלת התראות (בראש הלשונית).',
+        'כפתור היומן מוסיף את המשימה ליומן Google, וגם משם אפשר לקבל תזכורות.',
       ],
     },
     {
@@ -174,7 +175,8 @@ export const TUTORIAL_STEPS = {
       bullets: [
         'Tasks due today or overdue show a red counter on the tab.',
         '"Done" logs the task and schedules the next one. For a water-change task, a form asks for the percentage and records it under Water Changes.',
-        'The calendar button adds the task to Google Calendar for phone notifications.',
+        'Tick "Phone notification" on a task to get a notification on its date and time on every device where you enabled notifications (top of the tab).',
+        'The calendar button adds the task to Google Calendar, another way to get reminders.',
       ],
     },
     {

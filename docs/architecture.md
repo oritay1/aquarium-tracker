@@ -12,12 +12,20 @@
 | Icons | `lucide-react` |
 | Hosting | GitHub Pages (static), embedded in Google Sites via `<iframe>` |
 | CI/CD | `.github/workflows/deploy.yml` — build + deploy on push to `main` |
+| Notifications | Firebase Cloud Messaging (Web Push) + `public/push-sw.js`; sender `scripts/notify` run by `.github/workflows/notify.yml` every ~10 min (D12) |
 
-There is no backend server and no Cloud Functions: all logic runs in the browser; access control is enforced only by Firestore security rules (see [data-model.md](data-model.md#security-rules)).
+There is no backend server and no Cloud Functions: all logic runs in the browser (the only exception is the scheduled notification sender in GitHub Actions); access control is enforced only by Firestore security rules (see [data-model.md](data-model.md#security-rules)).
 
 ## Directory map
 
 ```text
+index.html                   # Also links the PWA manifest + apple-touch-icon
+public/
+├── manifest.webmanifest     # PWA manifest (installable app; required for iPhone web push)
+├── push-sw.js               # Service worker: shows push notifications, opens the app on click
+└── icons/                   # App icons (192/512, apple-touch-icon, monochrome badge)
+scripts/notify/              # Server-side notification sender (own package.json, firebase-admin)
+└── send-notifications.mjs   # Run by .github/workflows/notify.yml
 src/
 ├── main.jsx                 # React entry (StrictMode)
 ├── index.css                # Tailwind entry + dark variant
@@ -38,6 +46,7 @@ src/
 │   ├── schedule.js          # Task status, advance/complete, Google Calendar URL, labels
 │   ├── images.js            # compressImage (canvas → JPEG data URL)
 │   ├── photos.js            # commitPhotoDraft / withPhotoId (upload-then-save flow)
+│   ├── push.js              # Notification capability checks (iframe, iOS install, permission), time zone
 │   └── exportExcel.js       # 8-sheet .xlsx + sanitized .json export
 └── components/
     ├── SignInScreen.jsx     # Google sign-in (popup) + "open in new tab" when framed
@@ -58,6 +67,7 @@ src/
     ├── InhabitantsTab.jsx
     ├── ScheduleTab.jsx      # Also exports StatusChip, TaskDoneButton (used by Dashboard)
     ├── WaterChangeDoneDialog.jsx # Completion form for water-change tasks
+    ├── PushSetup.jsx        # Per-device phone-notification switch (top of Schedule tab)
     └── LogbookTab.jsx
 ```
 
@@ -90,6 +100,7 @@ flowchart TD
 | `profiles` | `App` (from `onSnapshot`) | Firestore `profiles` |
 | `userSettings` (dashboard layout, tutorial flag) | `App` | Firestore `userSettings/{uid}` |
 | lang / theme / last profile | `App` | `localStorage` |
+| notifications enabled on this device | `PushSetup` / `App` (token refresh) | `localStorage` `aq_push_token` + Firestore `pushTokens` |
 | Form drafts, edit mode, popovers | Each component | none |
 | Photo cache | `services/firebase.js` (module `Map`) | memory (session) |
 

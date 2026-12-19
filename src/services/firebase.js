@@ -203,3 +203,72 @@ export function subscribeToUserSettings(uid, callback, onError) {
 export async function saveUserSettings(uid, updates) {
   await setDoc(doc(db, USER_SETTINGS_COLLECTION, uid), { ...updates, updatedAt: new Date().toISOString() }, { merge: true });
 }
+
+// --- Phone notifications (Web Push via Firebase Cloud Messaging) -------------------------------
+// Each device that enables notifications stores its FCM token in pushTokens/{tokenId}. The scheduled
+// GitHub Actions job (scripts/notify) reads due tasks with `notify: true` and sends to every token.
+// Schema: pushTokens/{tokenId} = { token, uid, userAgent, createdAt, updatedAt }
+// The public VAPID key comes from Firebase Console → Project settings → Cloud Messaging →
+// Web Push certificates. It is public by design (like apiKey). Empty = feature not configured yet.
+export const PUSH_VAPID_KEY = '';
+const PUSH_TOKENS_COLLECTION = 'pushTokens';
+const PUSH_SW_URL = `${import.meta.env.BASE_URL}push-sw.js`;
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function getPushRegistration() {
+  return navigator.serviceWorker.register(PUSH_SW_URL, { scope: import.meta.env.BASE_URL });
+}
+
+// Requests permission (must be called from a user gesture), registers the service worker and saves
+// this device's token. Returns the token document id. Also used silently to refresh a rotated token.
+export async function enablePushNotifications(uid) {
+  if (!PUSH_VAPID_KEY) throw new Error('push-not-configured');
+  // Ask first, before any other await: Safari (iOS) only shows the prompt during the user's tap.
+  const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+  if (permission !== 'granted') throw new Error(permission === 'denied' ? 'push-denied' : 'push-dismissed');
+  const { getMessaging, getToken, isSupported } = await import('firebase/messaging');
+  if (!(await isSupported())) throw new Error('push-unsupported');
+  const registration = await getPushRegistration();
+  const token = await getToken(getMessaging(app), { vapidKey: PUSH_VAPID_KEY, serviceWorkerRegistration: registration });
+  if (!token) throw new Error('push-no-token');
+  const tokenId = (await sha256Hex(token)).slice(0, 40);
+  const now = new Date().toISOString();
+  const ref = doc(db, PUSH_TOKENS_COLLECTION, tokenId);
+  const existing = await getDoc(ref);
+  await setDoc(ref, {
+    token,
+    uid,
+    userAgent: navigator.userAgent.slice(0, 300),
+    createdAt: existing.exists() ? existing.data().createdAt || now : now,
+    updatedAt: now,
+  });
+  return tokenId;
+}
+
+// Removes this device's token (server copy and FCM registration). Best-effort on the FCM side.
+export async function disablePushNotifications(tokenId) {
+  if (tokenId) await deleteDoc(doc(db, PUSH_TOKENS_COLLECTION, tokenId));
+  try {
+    const { getMessaging, deleteToken } = await import('firebase/messaging');
+    await getPushRegistration();
+    await deleteToken(getMessaging(app));
+  } catch (err) {
+    console.warn('FCM token deletion failed:', err);
+  }
+}
+
+// Shows a local notification through the service worker (checks permission + display on this device;
+// it does not go through the server).
+export async function showTestNotification(title, body) {
+  const registration = await getPushRegistration();
+  await registration.showNotification(title, {
+    body,
+    icon: `${import.meta.env.BASE_URL}icons/icon-192.png`,
+    badge: `${import.meta.env.BASE_URL}icons/badge-96.png`,
+    tag: 'aq-test',
+  });
+}

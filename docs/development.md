@@ -73,6 +73,11 @@ Store it in `userSettings/{uid}` via `saveUserSettings(uid, {...})` (merge write
 - If logic changed in `utils/`: exercise it in a quick script across time zones (e.g. `TZ=Asia/Jerusalem` and `TZ=America/New_York`). There is no automated test suite yet.
 - Docs updated (`docs/`, `CLAUDE.md` if rules/schema changed, `changelog.md`).
 
+### Notification sender (`scripts/notify`)
+- Separate package (own `package.json` / lockfile, `firebase-admin`), not part of the app bundle.
+- Local dry run against production data requires the service-account JSON: `FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" DRY_RUN=1 node scripts/notify/send-notifications.mjs` (do not commit the key).
+- `dueTasks` / `localStamp` are exported for quick checks across time zones.
+
 ### Update dependencies
 - `npm outdated`, then `npm install <pkg>@<version>`; run `npm audit --omit=dev` (should report 0 vulnerabilities).
 - `xlsx` is **not** from the npm registry: bump the version in the `cdn.sheetjs.com` tarball URL (see decisions D11).

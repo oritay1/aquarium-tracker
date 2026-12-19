@@ -7,8 +7,9 @@ import { TRANSLATIONS } from './config/i18n';
 import { DEFAULT_DASHBOARD } from './config/dashboard';
 import {
   subscribeToAuth, signOutUser, subscribeToProfiles, createProfile, updateProfile, deleteProfile,
-  mutateProfileLists, subscribeToUserSettings, saveUserSettings,
+  mutateProfileLists, subscribeToUserSettings, saveUserSettings, enablePushNotifications, PUSH_VAPID_KEY,
 } from './services/firebase';
+import { PUSH_TOKEN_STORAGE_KEY } from './utils/push';
 import { countDueTasks } from './utils/schedule';
 import { exportProfileToExcel, exportProfileToJSON } from './utils/exportExcel';
 import SignInScreen from './components/SignInScreen';
@@ -26,6 +27,9 @@ import LightingTab from './components/LightingTab';
 import InhabitantsTab from './components/InhabitantsTab';
 import LogbookTab from './components/LogbookTab';
 
+// Keep in sync with the `tabs` array below.
+const TAB_IDS = ['dashboard', 'tests', 'charts', 'waterChanges', 'lighting', 'inhabitants', 'schedule', 'logbook'];
+
 export default function App() {
   // App-level preferences (separated from profile data)
   const [lang, setLang] = useState(() => localStorage.getItem('aq_lang') || 'he');
@@ -37,7 +41,11 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(''); // '' | 'error' | 'denied'
   const [toast, setToast] = useState('');
-  const [activeTab, setActiveTab] = useState('dashboard');
+  // ?tab=<id> opens a specific tab (used by notification clicks, e.g. ?tab=schedule).
+  const [activeTab, setActiveTab] = useState(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab');
+    return TAB_IDS.includes(requested) ? requested : 'dashboard';
+  });
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -72,8 +80,18 @@ export default function App() {
     }
   }), []);
 
-  // Subscribe to profiles only while signed in; Firestore rules reject unauthenticated reads.
   const uid = user?.uid;
+
+  // Phone notifications: refresh this device's FCM token once per session (tokens can rotate).
+  useEffect(() => {
+    if (!uid || !PUSH_VAPID_KEY || !localStorage.getItem(PUSH_TOKEN_STORAGE_KEY)) return;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    enablePushNotifications(uid)
+      .then((tokenId) => localStorage.setItem(PUSH_TOKEN_STORAGE_KEY, tokenId))
+      .catch((err) => console.warn('Push token refresh failed:', err));
+  }, [uid]);
+
+  // Subscribe to profiles only while signed in; Firestore rules reject unauthenticated reads.
   useEffect(() => {
     if (!uid) return undefined;
     const unsub = subscribeToProfiles(
@@ -375,7 +393,7 @@ export default function App() {
             {activeTab === 'waterChanges' && <WaterChangesTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} lang={lang} />}
             {activeTab === 'lighting' && <LightingTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} lang={lang} />}
             {activeTab === 'inhabitants' && <InhabitantsTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} lang={lang} />}
-            {activeTab === 'schedule' && <ScheduleTab key={activeId} profile={activeProfile} onMutate={mutateList} onMutateMany={mutateLists} t={t} lang={lang} userEmail={user.email} />}
+            {activeTab === 'schedule' && <ScheduleTab key={activeId} profile={activeProfile} onMutate={mutateList} onMutateMany={mutateLists} t={t} lang={lang} userEmail={user.email} uid={user.uid} />}
             {activeTab === 'logbook' && <LogbookTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} />}
           </>
         )}

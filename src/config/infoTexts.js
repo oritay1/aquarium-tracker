@@ -59,9 +59,13 @@ export const INFO_TEXTS = {
       title: 'המשימה הבאה',
       body: 'משימת התחזוקה הקרובה ביותר מלוח המשימות. לתזכורות בטלפון, הוסף את המשימה ליומן Google מתוך לשונית לוח המשימות.',
     },
+    pushNotifications: {
+      title: 'התראות לטלפון',
+      body: 'ההתראות נשלחות משרת מתוזמן שבודק בערך כל 10 דקות אילו משימות הגיע זמנן, ולכן התראה עשויה להגיע באיחור של כמה דקות (ולפעמים יותר). ההתראה נשלחת פעם אחת לכל מועד: אם משימה חוזרת לא סומנה כבוצעה, לא יישלחו תזכורות נוספות עד המועד הבא. ההפעלה היא לכל מכשיר בנפרד. באייפון (iOS 16.4 ומעלה) צריך קודם להוסיף את האפליקציה למסך הבית ולפתוח אותה משם. מתוך האתר המוטמע ב-Google Sites אי אפשר להפעיל התראות, ולכן פותחים את האפליקציה בלשונית נפרדת. "התראת בדיקה" מוצגת מהמכשיר עצמו ובודקת שהוא מציג התראות; היא לא עוברת דרך השרת.',
+    },
     scheduleReminders: {
-      title: 'תזכורות ויומן Google',
-      body: 'משימות שהגיע מועדן מסומנות באפליקציה (מונה בלשונית ובלוח הבקרה). כדי לקבל התראות בטלפון, לחץ על כפתור היומן ליד משימה: ייפתח Google Calendar עם אירוע ממולא מראש (כולל חזרתיות), ואחרי השמירה תקבל את ההתראות הרגילות של היומן. שינוי משימה באפליקציה לא מעדכן את היומן אוטומטית, לכן עדכן גם שם. סימון "בוצע" מזיז את המועד הבא לפי תאריך הביצוע, ולכן הוא יכול להתרחק מהאירוע ביומן.',
+      title: 'תזכורות, התראות ויומן Google',
+      body: 'משימות שהגיע מועדן מסומנות באפליקציה (מונה בלשונית ובלוח הבקרה). יש שתי דרכים לקבל תזכורת בטלפון, ואפשר להשתמש בשתיהן. הראשונה: סמן במשימה "התראה לטלפון" וקבע שעה, ובמכשיר שהפעלת בו התראות תתקבל התראה ביום המשימה. השנייה: לחץ על כפתור היומן ליד משימה, ייפתח Google Calendar עם אירוע ממולא מראש (כולל חזרתיות), ואחרי השמירה תקבל את ההתראות הרגילות של היומן. שינוי משימה באפליקציה לא מעדכן את היומן אוטומטית, לכן עדכן גם שם. סימון "בוצע" מזיז את המועד הבא לפי תאריך הביצוע, ולכן הוא יכול להתרחק מהאירוע ביומן.',
     },
     param_nh3: {
       title: 'אמוניה / אמוניום (NH₃/NH₄)',
@@ -181,9 +185,13 @@ export const INFO_TEXTS = {
       title: 'Next Task',
       body: 'The nearest maintenance task from the schedule. For phone reminders, add the task to Google Calendar from the Schedule tab.',
     },
+    pushNotifications: {
+      title: 'Phone notifications',
+      body: 'Notifications are sent by a scheduled server job that checks about every 10 minutes which tasks are due, so a notification may arrive a few minutes late (occasionally more). Each due date notifies once: if a recurring task is not marked done, no further reminders are sent until its next date. Enable notifications on each device separately. On iPhone (iOS 16.4+), first add the app to the Home Screen and open it from there. Notifications cannot be enabled inside the Google Sites embed, so open the app in its own tab. "Test notification" is shown by the device itself to check that it displays notifications; it does not go through the server.',
+    },
     scheduleReminders: {
-      title: 'Reminders & Google Calendar',
-      body: 'Due tasks are highlighted in the app (a counter on the tab and on the dashboard). For phone notifications, press the calendar button next to a task: Google Calendar opens with a pre-filled event (including recurrence), and after saving you get your calendar\'s usual notifications. Editing a task in the app does not update the calendar automatically, so update it there too. Marking a task done schedules the next one from the completion date, so it may drift from the calendar event.',
+      title: 'Reminders, notifications & Google Calendar',
+      body: 'Due tasks are highlighted in the app (a counter on the tab and on the dashboard). There are two ways to get a reminder on your phone, and you can use both. First: tick "Phone notification" on a task and set a time; devices where notifications are enabled get a notification on the due date. Second: press the calendar button next to a task: Google Calendar opens with a pre-filled event (including recurrence), and after saving you get your calendar\'s usual notifications. Editing a task in the app does not update the calendar automatically, so update it there too. Marking a task done schedules the next one from the completion date, so it may drift from the calendar event.',
     },
     param_nh3: {
       title: 'Ammonia (NH₃/NH₄)',

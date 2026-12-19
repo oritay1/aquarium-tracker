@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { CalendarClock, Check, SkipForward, CalendarPlus } from 'lucide-react';
+import { CalendarClock, Check, SkipForward, CalendarPlus, Bell } from 'lucide-react';
 import { LOG_CATEGORIES, TASK_INTERVAL_PRESETS } from '../config/catalogs';
 import { getTodayISO, formatDate } from '../utils/calculations';
 import { newId, upsertById, removeById } from '../utils/lists';
@@ -8,8 +8,12 @@ import RowActions, { FormButtons, EditingBadge } from './RowActions';
 import InfoTip from './InfoTip';
 import Tooltip from './Tooltip';
 import WaterChangeDoneDialog from './WaterChangeDoneDialog';
+import PushSetup from './PushSetup';
+import { browserTimeZone, pushDeviceState } from '../utils/push';
+import { PUSH_VAPID_KEY } from '../services/firebase';
 
-const EMPTY_TASK = { title: '', category: 'WaterChange', interval: '7', customInterval: '', dueDate: '', time: '', notes: '' };
+const EMPTY_TASK = { title: '', category: 'WaterChange', interval: '7', customInterval: '', dueDate: '', time: '', notes: '', notify: false };
+const DEFAULT_NOTIFY_TIME = '09:00';
 
 export function StatusChip({ task, t }) {
   const s = taskStatus(task);
@@ -70,7 +74,7 @@ export function TaskDoneButton({ task, profile, onMutateMany, t, lang, compact =
   );
 }
 
-export default function ScheduleTab({ profile, onMutate, onMutateMany, t, lang, userEmail }) {
+export default function ScheduleTab({ profile, onMutate, onMutateMany, t, lang, userEmail, uid }) {
   const [form, setForm] = useState(() => ({ ...EMPTY_TASK, dueDate: getTodayISO() }));
   const [editing, setEditing] = useState(null);
   const formRef = useRef(null);
@@ -94,6 +98,7 @@ export default function ScheduleTab({ profile, onMutate, onMutateMany, t, lang, 
       dueDate: task.dueDate || getTodayISO(),
       time: task.time || '',
       notes: task.notes || '',
+      notify: task.notify === true,
     });
     setEditing(task);
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -112,6 +117,14 @@ export default function ScheduleTab({ profile, onMutate, onMutateMany, t, lang, 
       time: form.time || '',
       notes: form.notes.trim(),
     };
+    // Phone notification: sent at dueDate + time in the time zone of the device that saved the task.
+    if (form.notify && form.time) {
+      entry.notify = true;
+      entry.notifyTz = browserTimeZone();
+    } else {
+      delete entry.notify; // never write undefined; absent = no notification
+      delete entry.notifyTz;
+    }
     const ok = await onMutate('maintenanceTasks', (list) => upsertById(list, entry));
     if (ok) resetForm();
   };
@@ -134,6 +147,7 @@ export default function ScheduleTab({ profile, onMutate, onMutateMany, t, lang, 
 
   return (
     <div className="space-y-6">
+      <PushSetup uid={uid} t={t} lang={lang} />
       <form ref={formRef} onSubmit={handleSubmit} className={`rounded-2xl bg-white dark:bg-slate-800 p-5 shadow-sm border space-y-4 scroll-mt-20 ${editing ? 'border-amber-400 dark:border-amber-600' : 'border-slate-200 dark:border-slate-700'}`}>
         <h3 className="font-bold flex flex-wrap items-center gap-2">
           <CalendarClock className="w-5 h-5 text-violet-500" /> {editing ? t.editTask : t.addTask}
@@ -169,12 +183,27 @@ export default function ScheduleTab({ profile, onMutate, onMutateMany, t, lang, 
           </div>
           <div>
             <label className={labelCls}>{t.taskTime}</label>
-            <input type="time" className={inputCls} value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
+            <input type="time" className={inputCls} value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} required={form.notify} />
           </div>
           <div>
             <label className={labelCls}>{t.notes}</label>
             <input className={inputCls} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
           </div>
+        </div>
+        <div className="space-y-1">
+          <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              className="rounded"
+              checked={form.notify}
+              onChange={(e) => setForm({ ...form, notify: e.target.checked, time: e.target.checked && !form.time ? DEFAULT_NOTIFY_TIME : form.time })}
+            />
+            <Bell className="w-4 h-4 text-violet-500" /> {t.taskNotify}
+          </label>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t.taskNotifyHint}</p>
+          {form.notify && pushDeviceState(!!PUSH_VAPID_KEY) !== 'enabled' && (
+            <p className="text-xs text-amber-700 dark:text-amber-400">{t.taskNotifyDeviceOff}</p>
+          )}
         </div>
         <div className="flex flex-wrap gap-3">
           <FormButtons editing={!!editing} onCancel={resetForm} t={t} colorCls="bg-violet-600 hover:bg-violet-700" />
@@ -193,6 +222,13 @@ export default function ScheduleTab({ profile, onMutate, onMutateMany, t, lang, 
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-sm">{task.title}</span>
                     <StatusChip task={task} t={t} />
+                    {task.notify === true && task.time && (
+                      <Tooltip label={t.tipNotifyOn.replace('{time}', task.time)}>
+                        <span role="img" className="inline-flex text-violet-500 dark:text-violet-400" aria-label={t.tipNotifyOn.replace('{time}', task.time)} tabIndex={0}>
+                          <Bell className="w-3.5 h-3.5" />
+                        </span>
+                      </Tooltip>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                     <span>{t.logCategories[task.category] || task.category}</span>

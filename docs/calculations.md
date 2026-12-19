@@ -52,6 +52,7 @@ Then:
 - Done (`advanceTask(task, doneDate, true)`): `next = doneDate + interval` (doneDate defaults to today; the water-change dialog lets the user pick an earlier date); `lastDone = doneDate`; one-time tasks return `null` (removed).
 - Skip (`markDone = false`): `next = dueDate + interval`, repeated until it is after today.
 - `buildTaskCompletion(task, markDone, { doneDate, waterChange })` returns transaction mutators for `maintenanceTasks` plus, when done, `waterChanges` (if `waterChange` is given) or `maintenanceLogs`. Idempotent per task per completion date: if the server copy already has `lastDone == doneDate`, or a record with the same `taskId` and date exists, nothing changes.
+- Phone notifications (`scripts/notify/send-notifications.mjs`, `dueTasks`): for tasks with `notify === true` and a valid `time`, `dueStamp = dueDate + 'T' + time`; `nowStamp` / `fromStamp` = wall-clock `YYYY-MM-DDTHH:MM` of now and of now − 180 min in `notifyTz` (invalid/missing → UTC). Send when `fromStamp < dueStamp ≤ nowStamp` (string comparison; DST-safe because both sides are local wall-clock stamps). Exactly once per `profileId__taskId__dueStamp` via `notificationLog`.
 - Google Calendar recurrence: interval divisible by 7 → `RRULE:FREQ=WEEKLY;INTERVAL=n/7`, else `RRULE:FREQ=DAILY;INTERVAL=n`.
 
 ## Photos
