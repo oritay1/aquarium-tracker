@@ -11,6 +11,7 @@ Technical documentation for maintainers (human or AI). Start here, then open the
 | [development.md](development.md) | Setup, conventions, step-by-step recipes, verification checklist, git workflow | Before writing code |
 | [operations.md](operations.md) | Deployment, Firebase console setup, rules, backups, quotas, troubleshooting | You deploy, change rules, or debug production |
 | [decisions.md](decisions.md) | Why things are built the way they are (with alternatives considered) | Before changing an architectural choice |
+| [plans/](plans/) | Approved, not-yet-implemented plans (each is self-contained and executable by an agent) | You are asked to execute a plan |
 | [changelog.md](changelog.md) | Dated history of notable changes | After every change (append an entry) |
 
 The short, always-loaded rule set for AI agents is [`../CLAUDE.md`](../CLAUDE.md).
