@@ -6,6 +6,8 @@ import { newId, upsertById, removeById } from '../utils/lists';
 import RowActions, { FormButtons, EditingBadge } from './RowActions';
 import InfoTip from './InfoTip';
 import Tooltip from './Tooltip';
+import AddToProductsButton from './AddToProductsButton';
+import { productFromLight } from '../utils/products';
 
 const EMPTY_LIGHT = {
   name: '',
@@ -190,6 +192,9 @@ export default function LightingTab({ profile, onMutate, t, lang }) {
 
       {/* Lights List */}
       <div className="space-y-3">
+        {(profile.lights || []).length > 0 && (
+          <div className="flex items-center gap-1 text-xs text-slate-500">{t.addToProductsHint}<InfoTip topic="addToProducts" lang={lang} t={t} /></div>
+        )}
         {(profile.lights || []).map((l) => {
           const isActive = l.active !== false;
           return (
@@ -221,6 +226,7 @@ export default function LightingTab({ profile, onMutate, t, lang }) {
                 </div>
               </div>
               <RowActions onEdit={() => startEdit(l)} onDelete={() => handleDelete(l.id)} t={t}>
+                <AddToProductsButton products={profile.products} type="light" id={l.id} build={() => productFromLight(l, t)} onMutate={onMutate} t={t} />
                 <Tooltip label={isActive ? t.turnOff : t.turnOn}>
                   <button
                     type="button"

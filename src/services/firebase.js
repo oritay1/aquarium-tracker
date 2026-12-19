@@ -93,6 +93,7 @@ export async function createProfile(profileData) {
     livestock: [],
     lights: [],
     maintenanceTasks: [],
+    products: [],
   };
   await setDoc(doc(db, PROFILES_COLLECTION, id), payload);
   return id;

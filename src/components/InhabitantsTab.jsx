@@ -6,11 +6,14 @@ import RowActions, { FormButtons, EditingBadge } from './RowActions';
 import { PhotoPicker, PhotoThumb } from './Photo';
 import { commitPhotoDraft, withPhotoId } from '../utils/photos';
 import { deletePhoto } from '../services/firebase';
+import AddToProductsButton from './AddToProductsButton';
+import InfoTip from './InfoTip';
+import { productFromPlant, productFromLivestock } from '../utils/products';
 
 const EMPTY_PLANT = { name: '', placement: 'Midground', notes: '' };
 const EMPTY_ANIMAL = { name: '', category: 'Fish', quantity: 1, notes: '' };
 
-export default function InhabitantsTab({ profile, onMutate, t }) {
+export default function InhabitantsTab({ profile, onMutate, t, lang }) {
   const [plant, setPlant] = useState(EMPTY_PLANT);
   const [editingPlant, setEditingPlant] = useState(null);
   const [animal, setAnimal] = useState(EMPTY_ANIMAL);
@@ -77,6 +80,7 @@ export default function InhabitantsTab({ profile, onMutate, t }) {
       <div className="rounded-2xl bg-white dark:bg-slate-800 p-5 shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
         <h3 className="font-bold flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
           <Leaf className="w-5 h-5" /> {t.plants}
+          <InfoTip topic="addToProducts" lang={lang} t={t} />
           {editingPlant && <EditingBadge t={t} />}
         </h3>
         <form onSubmit={submitPlant} className="space-y-2">
@@ -105,7 +109,9 @@ export default function InhabitantsTab({ profile, onMutate, t }) {
                 onEdit={() => { setEditingPlant(p); setPlantPhoto(undefined); setPlant({ name: p.name || '', placement: p.placement || 'Midground', notes: p.notes || '' }); }}
                 onDelete={() => deleteEntry('plants', p, editingPlant, resetPlant)}
                 t={t}
-              />
+              >
+                <AddToProductsButton products={profile.products} type="plant" id={p.id} build={() => productFromPlant(p, t)} onMutate={onMutate} t={t} />
+              </RowActions>
             </div>
           ))}
         </div>
@@ -115,6 +121,7 @@ export default function InhabitantsTab({ profile, onMutate, t }) {
       <div className="rounded-2xl bg-white dark:bg-slate-800 p-5 shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
         <h3 className="font-bold flex items-center gap-2 text-sky-600 dark:text-sky-400">
           <Fish className="w-5 h-5" /> {t.livestock}
+          <InfoTip topic="addToProducts" lang={lang} t={t} />
           {editingAnimal && <EditingBadge t={t} />}
         </h3>
         <form onSubmit={submitAnimal} className="space-y-2">
@@ -145,7 +152,9 @@ export default function InhabitantsTab({ profile, onMutate, t }) {
                 onEdit={() => { setEditingAnimal(f); setAnimalPhoto(undefined); setAnimal({ name: f.name || '', category: f.category || 'Fish', quantity: f.quantity || 1, notes: f.notes || '' }); }}
                 onDelete={() => deleteEntry('livestock', f, editingAnimal, resetAnimal)}
                 t={t}
-              />
+              >
+                <AddToProductsButton products={profile.products} type="livestock" id={f.id} build={() => productFromLivestock(f, t)} onMutate={onMutate} t={t} />
+              </RowActions>
             </div>
           ))}
         </div>

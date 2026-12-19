@@ -9,21 +9,21 @@ Each section: what the user sees → where the code is → notable logic. Keep t
 - Code: `App.jsx`, `SignInScreen.jsx`, `UserMenu.jsx`, `services/firebase.js` (auth section).
 
 ## Onboarding tutorial
-- 11-step modal describing every feature; last step explains how to reopen it.
+- 12-step modal describing every feature; last step explains how to reopen it.
 - Auto-opens once per user when `userSettings.tutorialCompletedAt` is missing (only after settings loaded successfully); any close (finish/skip/×/Esc/backdrop) saves the flag.
 - Reopen: "?" button in the header (next to the language toggle) or the account menu.
 - Language toggle inside the tutorial (switches the whole app; the current step is kept).
 - Code: `Tutorial.jsx`, `config/tutorial.js`, `App.jsx` (`showTutorial`, `closeTutorial`).
 
 ## Profiles
-- Multiple aquariums; selector in header; create/edit in `ProfileModal` (dimensions, glass, volumes with ⓘ, substrates, equipment, deletion password).
+- Multiple aquariums; selector in header; "Add aquarium" button creates one; create/edit in `ProfileModal` (dimensions, glass, volumes with ⓘ, substrates, equipment, deletion password).
 - Delete requires the deletion password (SHA-256 compared client-side) and also deletes the profile's photos.
-- Export: Excel (8 sheets: Profile, Lighting, Water Tests, Water Changes, Plants, Livestock, Maintenance Log, Maintenance Schedule) and JSON (without the password hash; photos are referenced by id, not embedded).
+- Export: Excel (9 sheets: Profile, Lighting, Water Tests, Water Changes, Plants, Livestock, Maintenance Log, Maintenance Schedule, Products) and JSON (without the password hash; photos are referenced by id, not embedded).
 - Code: `ProfileModal.jsx`, `DeleteProfileModal.jsx`, `utils/exportExcel.js`.
 
 ## Dashboard
 - Widget grid (`grid-cols-2 lg:grid-cols-4`); sizes small/half/wide from `config/dashboard.js`.
-- Widgets: volume, tank age, last water change, last test, PAR, DLI, CO₂ estimate, next task, latest water values (latest value **per parameter**, with its date when older than the newest test), upcoming tasks (with Done), recent log, plants & livestock (counts + photos), and a 90-day chart per water parameter (`chart:<key>`).
+- Widgets: volume, tank age, last water change, last test, PAR, DLI, CO₂ estimate, next task, latest water values (latest value **per parameter**, with its date when older than the newest test), upcoming tasks (with Done), recent log, plants & livestock (counts + photos), spending (total of My Products + count without price), and a 90-day chart per water parameter (`chart:<key>`).
 - Edit mode: add (chips), remove (×), reorder (↑/↓), reset to default. Layout saved to `userSettings.dashboard` (optimistic update).
 - Unknown widget ids are ignored; charts for parameters not used by the tank type are hidden but kept in the layout.
 - Code: `Dashboard.jsx`, `config/dashboard.js`, `ParamChart.jsx`.
@@ -49,6 +49,16 @@ Each section: what the user sees → where the code is → notable logic. Keep t
 - Photos compressed in the browser and stored in `photos/`; thumbnails open a lightbox.
 - Code: `InhabitantsTab.jsx`, `Photo.jsx`, `utils/photos.js`, `utils/images.js`, `hooks/usePhoto.js`.
 
+## My Products & spending
+- Tab "My Products" (per aquarium): everything bought for the tank. Each product: name, category (16 stored keys), status (in use / not in use / sold / discarded), price paid (total for the line; empty = not entered, 0 = free), sale price (when sold), quantity, purchase date, store, brand, model, link (http/https, opens in a new tab), notes, optional photo, and free-form **detail fields** (label + value, up to 30) with per-category suggestion chips.
+- Summary at the top: **total spending = Σ price − Σ sale price of sold products** (discarded stays counted), total purchases, recovered from sales, product count, and a "N without price" button that filters the list to products missing a price (each shows an "Add price" chip that opens the form).
+- Charts: spending per category (donut + ranked list with % and ₪) and purchases per month (by purchase date).
+- List grouped by status: in use → not in use → sold/discarded, newest purchase first; search (name, brand, store, notes, fields) and category filter; group subtotals.
+- **Add to My Products** (package button) on lights, plants and livestock: creates a linked product (`source`) with the known name/details; becomes a ✓ once linked; idempotent across devices. ⓘ explains it.
+- **Import with AI**: a fixed, copyable prompt (`config/aiPrompt.js`) makes any AI chat return product JSON from photos/receipts; the user pastes the reply into the import box. Animated 4-step explainer. The paste is parsed by the hardened `utils/productImport.js` (200 KB cap before parsing, JSON.parse only, key whitelist into fresh objects, length caps, control/bidi characters stripped, enum fallbacks, number/date/URL validation, max 200 products per import and 500 per aquarium). One product → opens the form prefilled for review; several → preview list → "Add N products". Manual entry is unchanged.
+- Dashboard widget "Spending"; Excel "Products" sheet.
+- Code: `ProductsTab.jsx`, `ProductForm.jsx`, `ProductCharts.jsx`, `AiImportDialog.jsx`, `AddToProductsButton.jsx`, `utils/products.js`, `utils/productImport.js`, `config/products.js`, `config/aiPrompt.js`.
+
 ## Maintenance schedule
 - Tasks: title, category (same keys as the log), repeat (one-time, presets, or custom days), due date, optional time, notes.
 - Status chips: overdue / today / tomorrow / in N days; red counter on the tab for overdue + today.
@@ -64,8 +74,8 @@ Each section: what the user sees → where the code is → notable logic. Keep t
 - Code: `ScheduleTab.jsx` (also `StatusChip`, `TaskDoneButton`), `WaterChangeDoneDialog.jsx`, `PushSetup.jsx`, `utils/schedule.js`, `utils/push.js`, `services/firebase.js` (push section), `public/push-sw.js`, `scripts/notify/send-notifications.mjs`, `.github/workflows/notify.yml`.
 
 ## Maintenance log
-- Free-text entries with category; edit/delete. Also receives entries from completed tasks.
-- Code: `LogbookTab.jsx`.
+- Free-text entries with category and an optional photo; edit/delete (deleting removes the photo). Also receives entries from completed tasks.
+- Code: `LogbookTab.jsx`, `Photo.jsx`, `utils/photos.js`.
 
 ## Info popovers (ⓘ)
 - Explanations for calculated metrics and every water parameter; parameter popovers append the app's target range for the tank type.

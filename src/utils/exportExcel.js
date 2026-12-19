@@ -1,4 +1,5 @@
 import { calculateTankVolumes, calculateLightingMetrics, getTodayISO } from './calculations';
+import { toPrice, hasPrice, productNetCost } from './products';
 
 // SheetJS is ~400 kB, so it is loaded on demand (separate chunk) only when exporting.
 export async function exportProfileToExcel(profile) {
@@ -97,6 +98,7 @@ export async function exportProfileToExcel(profile) {
     Date: m.date,
     Category: m.category || '',
     Notes: m.notes || '',
+    Photo: m.photoId ? 'Yes' : '',
   }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(logRows.length ? logRows : [{ Info: 'No logs' }]), 'Maintenance Log');
 
@@ -111,6 +113,25 @@ export async function exportProfileToExcel(profile) {
     Notes: x.notes || '',
   }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(taskRows.length ? taskRows : [{ Info: 'No tasks' }]), 'Maintenance Schedule');
+
+  const productRows = (profile.products || []).map((p) => ({
+    Name: p.name || '',
+    Category: p.category || '',
+    Status: p.status || 'inUse',
+    PricePaid: toPrice(p.price) ?? '',
+    SalePrice: p.status === 'sold' ? toPrice(p.salePrice) ?? '' : '',
+    NetCost: hasPrice(p) ? productNetCost(p) : '',
+    Quantity: p.quantity ?? '',
+    PurchaseDate: p.purchaseDate || '',
+    Store: p.store || '',
+    Brand: p.brand || '',
+    Model: p.model || '',
+    Link: p.link || '',
+    Fields: (p.fields || []).map((f) => `${f.label}: ${f.value}`).join('; '),
+    Notes: p.notes || '',
+    Photo: p.photoId ? 'Yes' : '',
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(productRows.length ? productRows : [{ Info: 'No products' }]), 'Products');
 
   const safeName = (profile.name || 'aquarium').replace(/[^a-zA-Z0-9א-ת_-]/g, '_');
   XLSX.writeFile(wb, `${safeName}_export_${getTodayISO()}.xlsx`);

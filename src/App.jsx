@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Moon, Sun, Globe, Plus, Edit2, Trash2, Download, X, HelpCircle,
-  Activity, Droplets, LineChart as ChartIcon, Lightbulb, Fish, ClipboardList, LayoutDashboard, CalendarClock
+  Activity, Droplets, LineChart as ChartIcon, Lightbulb, Fish, ClipboardList, LayoutDashboard, CalendarClock, Package
 } from 'lucide-react';
 import { TRANSLATIONS } from './config/i18n';
 import { DEFAULT_DASHBOARD } from './config/dashboard';
@@ -26,9 +26,10 @@ import WaterChangesTab from './components/WaterChangesTab';
 import LightingTab from './components/LightingTab';
 import InhabitantsTab from './components/InhabitantsTab';
 import LogbookTab from './components/LogbookTab';
+import ProductsTab from './components/ProductsTab';
 
 // Keep in sync with the `tabs` array below.
-const TAB_IDS = ['dashboard', 'tests', 'charts', 'waterChanges', 'lighting', 'inhabitants', 'schedule', 'logbook'];
+const TAB_IDS = ['dashboard', 'tests', 'charts', 'waterChanges', 'lighting', 'inhabitants', 'products', 'schedule', 'logbook'];
 
 export default function App() {
   // App-level preferences (separated from profile data)
@@ -199,6 +200,7 @@ export default function App() {
     { id: 'waterChanges', label: t.waterChanges, icon: Droplets },
     { id: 'lighting', label: t.lighting, icon: Lightbulb },
     { id: 'inhabitants', label: t.inhabitants, icon: Fish },
+    { id: 'products', label: t.products, icon: Package },
     { id: 'schedule', label: t.schedule, icon: CalendarClock, badge: dueCount },
     { id: 'logbook', label: t.logbook, icon: ClipboardList },
   ];
@@ -394,7 +396,8 @@ export default function App() {
             {activeTab === 'lighting' && <LightingTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} lang={lang} />}
             {activeTab === 'inhabitants' && <InhabitantsTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} lang={lang} />}
             {activeTab === 'schedule' && <ScheduleTab key={activeId} profile={activeProfile} onMutate={mutateList} onMutateMany={mutateLists} t={t} lang={lang} userEmail={user.email} uid={user.uid} />}
-            {activeTab === 'logbook' && <LogbookTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} />}
+            {activeTab === 'products' && <ProductsTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} lang={lang} />}
+            {activeTab === 'logbook' && <LogbookTab key={activeId} profile={activeProfile} onMutate={mutateList} t={t} lang={lang} />}
           </>
         )}
       </main>
