@@ -102,13 +102,25 @@ async function main() {
   const profiles = (await db.collection('profiles').get()).docs.map((d) => ({ id: d.id, ...d.data() }));
   const due = profiles.flatMap((p) => dueTasks(p, now).map((x) => ({ profile: p, ...x })));
   console.log(`${tokens.length} device(s), ${due.length} due notification(s) at ${now.toISOString()}.`);
+  // Diagnostics without personal data (Actions logs of a public repo are public): ids and stamps only.
+  for (const p of profiles) {
+    for (const task of Array.isArray(p.maintenanceTasks) ? p.maintenanceTasks : []) {
+      if (task?.notify !== true) continue;
+      const tz = validTimeZone(task.notifyTz);
+      const zone = tz || 'UTC';
+      console.log(
+        `notify task ${task.id}: due=${task.dueDate}T${task.time} tz=${tz ? 'ok' : `invalid(${typeof task.notifyTz})`}`
+          + ` now=${localStamp(now, zone)} from=${localStamp(new Date(now.getTime() - LOOKBACK_MINUTES * 60_000), zone)}`,
+      );
+    }
+  }
 
   const invalid = new Set();
   for (const { profile, task, dueStamp } of due) {
     const logRef = db.collection('notificationLog').doc(`${profile.id}__${task.id}__${dueStamp}`.replace(/\//g, '_'));
     const data = buildMessage(profile, task);
     if (DRY_RUN) {
-      console.log('[dry run] would send:', logRef.id, data);
+      console.log(`[dry run] would send ${logRef.id}`);
       continue;
     }
     try {
@@ -129,7 +141,7 @@ async function main() {
         if (INVALID_TOKEN_CODES.has(r.error?.code)) invalid.add(active[i].id);
       }
     });
-    console.log(`Sent "${task.title}" (${dueStamp}): ${res.successCount}/${active.length} delivered.`);
+    console.log(`Sent ${logRef.id}: ${res.successCount}/${active.length} delivered.`);
     // Nothing delivered for a reason other than dead tokens → drop the log entry so the next run retries.
     const transient = res.responses.some((r) => !r.success && !INVALID_TOKEN_CODES.has(r.error?.code));
     if (res.successCount === 0 && transient) await logRef.delete();
