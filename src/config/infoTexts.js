@@ -75,6 +75,10 @@ export const INFO_TEXTS = {
       title: 'הוספה למוצרים שלי',
       body: 'כפתור החבילה ליד פריט (גוף תאורה, צמח או בעל חיים) יוצר ממנו מוצר בלשונית "המוצרים שלי", עם השם והפרטים שכבר הזנת, כדי שלא תצטרך להקליד שוב. אחר כך נשאר להוסיף שם מחיר, תאריך קנייה ותמונה. אחרי ההוספה הכפתור הופך לסימן ✓, וכך אי אפשר להוסיף את אותו פריט פעמיים. מחיקת הפריט המקורי לא מוחקת את המוצר.',
     },
+    waterAiImport: {
+      title: 'הזנת בדיקת מים בעזרת AI',
+      body: 'יש ארבע שיטות בדיקה, ולכל אחת פרומפט משלה. סטריפים: ה-AI משווה את ריבועי הסטריפ לטבלת הצבעים שעל האריזה, ולכן חייבים לצרף את שניהם באותה תמונה. ערכת טיפות: השוואת צבע המבחנה לכרטיס, וחישוב לפי מספר טיפות. מכשיר דיגיטלי: קריאת התצוגה. דוח או רישום: חילוץ ערכים מדוח מעבדה, ממחברת או מטקסט, כולל כמה תאריכים. הפרומפט נבנה לפי סוג האקווריום ומבקש מספרים ביחידות של האפליקציה, כולל המרות (למשל ppm ל-°dH). קריאת צבעים בתמונה היא הערכה, ולכן בודקים את הערכים לפני השמירה. הנתונים עוברים בדיקה קפדנית: רק פרמטרים מוכרים נקלטים, כל ערך חייב להיות מספר בטווח הגיוני, תאריכים נבדקים (לא בעתיד), ובדיקות שכבר קיימות מדולגות. שום דבר לא נשמר בלי שתאשר.',
+    },
     aiImport: {
       title: 'ייבוא בעזרת AI',
       body: 'הפרומפט מבקש מה-AI להחזיר את פרטי המוצר במבנה JSON קבוע, שהאפליקציה יודעת לקרוא. הנתונים עוברים בדיקה קפדנית לפני שהם מוצגים: רק שדות מוכרים נקלטים, לכל ערך יש מגבלת אורך, מספרים ותאריכים נבדקים, קישורים מתקבלים רק בפורמט https, ותווים חשודים מוסרים. שום דבר לא נשמר בלי שתאשר. מוצר אחד נפתח בטופס לבדיקה, וכמה מוצרים מוצגים ברשימה לפני ההוספה. תמונות לא עוברות דרך ה-JSON, ומוסיפים אותן בעריכת המוצר.',
@@ -220,6 +224,10 @@ export const INFO_TEXTS = {
     addToProducts: {
       title: 'Add to My Products',
       body: 'The package button next to an item (a light, plant or animal) creates a product from it in "My Products", with the name and details you already entered, so you don\'t type them twice. Then add the price, purchase date and photo there. Once added, the button turns into a ✓, so the same item can\'t be added twice. Deleting the original item does not delete the product.',
+    },
+    waterAiImport: {
+      title: 'Water tests with AI',
+      body: 'There are four testing methods, each with its own prompt. Strips: the AI compares the strip pads to the color chart on the package, so both must be in the same photo. Drop kit: compares the tube color to the card, and computes drop-count tests. Digital meter: reads the display. Report or log: extracts values from a lab report, a notebook or text, including several dates. The prompt is built for the tank type and asks for numbers in the app\'s units, with conversions (e.g. ppm to °dH). Reading colors from a photo is an estimate, so review the values before saving. The data is checked strictly: only known parameters are accepted, every value must be a number in a plausible range, dates are validated (not in the future), and tests already in the list are skipped. Nothing is saved until you confirm.',
     },
     aiImport: {
       title: 'Import with AI',

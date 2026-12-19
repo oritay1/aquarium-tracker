@@ -1,10 +1,11 @@
 import React, { useState, useRef } from 'react';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Sparkles } from 'lucide-react';
 import { WATER_PARAMETERS } from '../config/catalogs';
 import { estimateCO2, getTodayISO, getParamStatus, formatDate } from '../utils/calculations';
 import { newId, sortByDateDesc, upsertById, removeById } from '../utils/lists';
 import RowActions, { FormButtons, EditingBadge } from './RowActions';
 import InfoTip from './InfoTip';
+import WaterAiImportDialog from './WaterAiImportDialog';
 
 const STATUS_TEXT_CLS = {
   warn: 'text-amber-600 dark:text-amber-400 font-semibold',
@@ -18,6 +19,8 @@ export default function WaterTestsTab({ profile, onMutate, t, lang }) {
   const [values, setValues] = useState({});
   const [notes, setNotes] = useState('');
   const [editing, setEditing] = useState(null); // the original entry being edited, or null
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiFilled, setAiFilled] = useState(false); // form was filled from an AI reply (review banner)
   const formRef = useRef(null);
 
   const co2Est = estimateCO2(values.ph, values.kh);
@@ -27,6 +30,7 @@ export default function WaterTestsTab({ profile, onMutate, t, lang }) {
     setNotes('');
     setDate(getTodayISO());
     setEditing(null);
+    setAiFilled(false);
   };
 
   const startEdit = (row) => {
@@ -38,6 +42,7 @@ export default function WaterTestsTab({ profile, onMutate, t, lang }) {
     setDate(row.date);
     setNotes(row.notes || '');
     setEditing(row);
+    setAiFilled(false);
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -60,6 +65,23 @@ export default function WaterTestsTab({ profile, onMutate, t, lang }) {
     if (ok) resetForm();
   };
 
+  // One test from the AI dialog → the form, for review before saving (a new entry, never an edit).
+  const fillFromAi = ({ test, dated }) => {
+    const v = {};
+    params.forEach((p) => {
+      if (test[p.key] !== undefined) v[p.key] = String(test[p.key]);
+    });
+    setValues(v);
+    if (dated) setDate(test.date);
+    setNotes(test.notes || '');
+    setEditing(null);
+    setAiFilled(true);
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  // Several tests from the AI dialog (already sanitized) are added in one transaction.
+  const importMany = (tests) => onMutate('waterTests', (list) => sortByDateDesc([...list, ...tests]));
+
   const handleDelete = async (id) => {
     const ok = await onMutate('waterTests', (list) => removeById(list, id));
     if (ok && editing?.id === id) resetForm();
@@ -75,11 +97,20 @@ export default function WaterTestsTab({ profile, onMutate, t, lang }) {
             <PlusCircle className="w-5 h-5 text-teal-600" /> {t.addWaterTest}
             {editing && <EditingBadge t={t} />}
           </h3>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => setAiOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-violet-600 hover:bg-violet-500 text-white">
+              <Sparkles className="w-4 h-4" /> {t.waterAiButton}
+            </button>
             <label className="text-xs font-medium">{t.date}:</label>
             <input type="date" className="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1 text-sm" value={date} onChange={(e) => setDate(e.target.value)} required />
           </div>
         </div>
+
+        {aiFilled && (
+          <div className="rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-900 p-3 text-sm text-violet-800 dark:text-violet-200 flex items-start gap-2">
+            <Sparkles className="w-4 h-4 shrink-0 mt-0.5" /> {t.waterAiFilledBanner}
+          </div>
+        )}
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
           {params.map((p) => (
@@ -112,6 +143,19 @@ export default function WaterTestsTab({ profile, onMutate, t, lang }) {
           <FormButtons editing={!!editing} onCancel={resetForm} t={t} addLabel={t.save} colorCls="bg-teal-600 hover:bg-teal-700" />
         </div>
       </form>
+
+      {aiOpen && (
+        <WaterAiImportDialog
+          tankType={tankType}
+          formDate={date}
+          existing={profile.waterTests || []}
+          onClose={() => setAiOpen(false)}
+          onUseSingle={fillFromAi}
+          onImportMany={importMany}
+          t={t}
+          lang={lang}
+        />
+      )}
 
       <div className="rounded-2xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 overflow-x-auto">
         <table className="w-full text-sm text-start">

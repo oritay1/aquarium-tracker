@@ -39,6 +39,7 @@ export const TUTORIAL_STEPS = {
       title: 'בדיקות מים וגרפים',
       body: 'בלשונית "בדיקות מים" מזינים תוצאות. אפשר למלא רק חלק מהפרמטרים. ערך בטווח מסומן בירוק, ערך מחוץ לטווח בכתום, וערך מסוכן באדום.',
       bullets: [
+        '"הזנה בעזרת AI": בוחרים איך בדקת (סטריפים, ערכת טיפות, מכשיר דיגיטלי או דוח), מעתיקים את הפרומפט, שולחים ל-AI עם תמונה (בסטריפים: הסטריפ ליד טבלת הצבעים שעל האריזה) ומדביקים את התשובה. בודקים את הערכים לפני השמירה.',
         'כשמוזנים pH ו-KH, האפליקציה מעריכה את ריכוז ה-CO₂.',
         'בלשונית "גרפים" רואים מגמה לכל פרמטר, עם הטווח התקין מוצלל.',
         'אפשר לערוך או למחוק כל בדיקה מההיסטוריה.',
@@ -150,6 +151,7 @@ export const TUTORIAL_STEPS = {
       title: 'Water tests & charts',
       body: 'Enter results in the "Water Tests" tab; filling in only some parameters is fine. In-range values show green, out-of-range values amber, and dangerous values red.',
       bullets: [
+        '"Enter with AI": pick how you tested (strips, drop kit, digital meter or report), copy the prompt, send it to an AI with a photo (for strips: the strip next to the color chart on the package) and paste the reply. Review the values before saving.',
         'With pH and KH entered, the app estimates CO₂.',
         'The "Charts" tab shows a trend per parameter with the target range shaded.',
         'Every test in the history can be edited or deleted.',

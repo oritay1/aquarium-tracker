@@ -84,7 +84,7 @@ These English strings are persisted; display labels are in `i18n.js`. Adding new
 3. Numeric-looking inputs may be stored as strings; always coerce with `Number()` when calculating.
 4. Never write `undefined` into Firestore (it is rejected) — delete the key instead (see `withPhotoId`).
 5. Profile documents must stay well under Firestore's 1 MiB limit: no images or other large blobs inside them.
-6. Imported/pasted product data is untrusted: it is accepted only through `parseProductImport` (see features.md) and saved only after the user reviews it.
+6. Imported/pasted data is untrusted: products are accepted only through `parseProductImport`, water tests only through `parseWaterTestImport` (see features.md), and saved only after the user reviews them. AI-imported water tests have exactly the normal `waterTests` shape (no extra keys).
 7. `deletePasswordHash` is never shown, exported (`exportProfileToJSON` strips it) or sent from the profile form unless a new password was typed.
 
 ## Security rules
